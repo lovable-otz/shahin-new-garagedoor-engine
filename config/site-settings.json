@@ -1,0 +1,9 @@
+{
+  "_doc": "Per-domain real values. Every claim is off/empty until a real value exists (spec \u00a71). Keys: business{name,phone,address,email,hours}, claims{open247,freeEstimate,noServiceCallFee,sameDay,upfrontPricing,yearsInBusiness,license,insured,warrantyYears,certifications[],brands[],reviewBadges[],reviews[],financing,doorStyles[]}. Use \"*\" for values shared by every site. Optional \"theme\": \"variant-1\" … \"variant-10\" (else picked from the domain); each variant has its own fixed colours.",
+  "*": {
+    "claims": {}
+  },
+  "acworthgaragedoorpros.com": {
+    "theme": "variant-1"
+  }
+}

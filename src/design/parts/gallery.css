@@ -1,0 +1,111 @@
+/* ---------- gallery: new designs scroll (variant-5), arch (variant-7), split (variant-8), masonry (variant-9), film (variant-10) ----------
+   Existing designs (feature, even, strip, polaroid, mosaic) live in site.css (the first) and variants.css.
+   Markup: .section > .wrap > .section-head + .gallery (5 × figure: img or
+   .door-art, optional figcaption) + .section-foot. */
+
+/* scroll: one row of large photo cards that scrolls sideways with snap
+   points; the row runs edge to edge (it starts in line with the heading),
+   the next card peeks in, each card carries its number, thin brand
+   scrollbar. The section clips the bleed so the page never scrolls sideways. */
+[data-gallery="scroll"] .section:has(> .wrap > .gallery) { overflow-x: clip; }
+[data-gallery="scroll"] .gallery {
+  grid-template-columns: none; grid-template-rows: clamp(250px, 30vw, 400px); grid-auto-rows: auto; grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * 18px) / 2.4); gap: 18px;
+  margin-inline: calc(-1 * var(--hero-side)); padding: 0 var(--hero-side) 18px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--hero-side);
+  scrollbar-width: thin; scrollbar-color: var(--brand) var(--line);
+  counter-reset: gal;
+}
+[data-gallery="scroll"] .gallery figure { grid-column: auto; grid-row: auto; scroll-snap-align: start; border-radius: var(--radius); counter-increment: gal; box-shadow: var(--shadow); }
+[data-gallery="scroll"] .gallery figure::before { content: counter(gal, decimal-leading-zero); position: absolute; z-index: 1; left: 14px; top: 14px; min-width: 40px; padding: 6px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font: 800 0.82rem/1 var(--font); letter-spacing: 0.06em; text-align: center; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35); }
+[data-gallery="scroll"] .gallery figcaption { padding: 34px 18px 16px; font-size: 0.95rem; }
+@media (max-width: 860px) {
+  [data-gallery="scroll"] .gallery { grid-template-columns: none; grid-template-rows: 300px; grid-auto-columns: calc((100% - 18px) / 1.4); }
+}
+@media (max-width: 560px) {
+  [data-gallery="scroll"] .gallery { grid-template-rows: 260px; grid-auto-columns: 84%; gap: 12px; }
+}
+
+/* arch: five arched (round-topped) photos side by side, rising towards the
+   middle like a colonnade, each standing on a brand base line. */
+[data-gallery="arch"] .gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: clamp(300px, 33vw, 420px); grid-auto-rows: auto; gap: clamp(10px, 1.6vw, 20px); align-items: end; }
+[data-gallery="arch"] .gallery figure { grid-column: auto; grid-row: auto; height: 100%; border-radius: 999px 999px 0 0; border-bottom: 6px solid var(--brand); box-shadow: 0 18px 30px -22px rgba(0, 0, 0, 0.55); }
+[data-gallery="arch"] .gallery figure:is(:nth-child(1), :nth-child(5)) { height: 80%; }
+[data-gallery="arch"] .gallery figure:is(:nth-child(2), :nth-child(4)) { height: 90%; }
+[data-gallery="arch"] .gallery figcaption { padding: 40px 12px 14px; text-align: center; }
+@media (max-width: 860px) {
+  [data-gallery="arch"] .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 230px); align-items: stretch; }
+  [data-gallery="arch"] .gallery figure:nth-child(n) { height: auto; }
+  [data-gallery="arch"] .gallery figure:first-child { grid-row: span 2; }
+}
+@media (max-width: 560px) {
+  [data-gallery="arch"] .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, 190px); gap: 10px; }
+  [data-gallery="arch"] .gallery figure { border-bottom-width: 4px; }
+}
+
+/* split: heading, lead and link on the left; the photos on the right as a
+   2 × 2 grid with the fifth photo as a wide strip below. */
+[data-gallery="split"] .section > .wrap:has(> .gallery) { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.5fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 5vw, 80px); align-items: start; }
+[data-gallery="split"] .section > .wrap:has(> .gallery) > .section-head { grid-column: 1; grid-row: 1; margin: 0; text-align: left; padding-top: 8px; }
+[data-gallery="split"] .section > .wrap:has(> .gallery) > .section-head::after { content: ""; display: block; width: 88px; height: 8px; margin-top: 28px; border-radius: 2px; background: var(--stripe); }
+[data-gallery="split"] .section > .wrap:has(> .gallery) > .section-foot { grid-column: 1; grid-row: 2; margin-top: 26px; text-align: left; }
+[data-gallery="split"] .gallery { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(170px, 17vw, 220px); gap: 14px; }
+[data-gallery="split"] .gallery figure { grid-column: auto; grid-row: auto; border-radius: var(--radius); }
+[data-gallery="split"] .gallery figure:nth-child(5) { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  [data-gallery="split"] .section > .wrap:has(> .gallery) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  [data-gallery="split"] .section > .wrap:has(> .gallery) > :is(.section-head, .gallery, .section-foot) { grid-column: 1; grid-row: auto; }
+  [data-gallery="split"] .section > .wrap:has(> .gallery) > .section-head { margin-bottom: 28px; padding-top: 0; }
+  [data-gallery="split"] .section > .wrap:has(> .gallery) > .section-head::after { margin-top: 20px; }
+  [data-gallery="split"] .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 170px; }
+}
+@media (max-width: 560px) {
+  [data-gallery="split"] .gallery { grid-auto-rows: 140px; gap: 10px; }
+}
+
+/* masonry: CSS columns with photos of different heights, so the joins in
+   each column fall at different points; heights are worked out from the
+   column width (container units) so all columns end level. */
+[data-gallery="masonry"] .gallery { display: block; columns: 3; column-gap: 14px; container-type: inline-size; --w: calc((100cqw - 28px) / 3); }
+[data-gallery="masonry"] .gallery figure { display: block; height: var(--h, var(--w)); margin: 0 0 14px; break-inside: avoid; border-radius: var(--radius); }
+[data-gallery="masonry"] .gallery figure:nth-child(1) { --h: calc(var(--w) * 0.98); }
+[data-gallery="masonry"] .gallery figure:nth-child(2) { --h: calc(var(--w) * 0.66); }
+[data-gallery="masonry"] .gallery figure:nth-child(3) { --h: calc(var(--w) * 1.64 + 14px); }
+[data-gallery="masonry"] .gallery figure:nth-child(4) { --h: calc(var(--w) * 0.6); }
+[data-gallery="masonry"] .gallery figure:nth-child(5) { --h: calc(var(--w) * 1.04); }
+@media (max-width: 860px) {
+  [data-gallery="masonry"] .gallery { columns: 2; column-gap: 12px; --w: calc((100cqw - 12px) / 2); }
+  [data-gallery="masonry"] .gallery figure { margin-bottom: 12px; }
+  [data-gallery="masonry"] .gallery figure:nth-child(1) { --h: calc(var(--w) * 1.45 + 12px); }
+  [data-gallery="masonry"] .gallery figure:nth-child(2) { --h: calc(var(--w) * 0.85); }
+  [data-gallery="masonry"] .gallery figure:nth-child(3) { --h: calc(var(--w) * 0.8); }
+  [data-gallery="masonry"] .gallery figure:nth-child(4) { --h: calc(var(--w) * 0.65); }
+  [data-gallery="masonry"] .gallery figure:nth-child(5) { --h: calc(var(--w) * 0.85); }
+}
+
+/* film: a dark film strip with sprocket holes along both edges and the
+   photos as frames in one row; on phones the strip turns upright (holes
+   down both sides, frames two across). */
+[data-gallery="film"] .gallery {
+  --hole: var(--paper); --film: color-mix(in srgb, var(--night) 45%, #000);
+  --holes-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='12'%3E%3Crect width='15' height='12' rx='2.5'/%3E%3C/svg%3E");
+  --holes-y: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='26'%3E%3Crect width='12' height='15' rx='2.5'/%3E%3C/svg%3E");
+  position: relative; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: auto; gap: 12px; padding: 42px 18px; background: var(--film); border-radius: 4px; box-shadow: 0 24px 44px -28px rgba(0, 0, 0, 0.7);
+}
+[data-gallery="film"] .tone-white .gallery { --hole: var(--surface); }
+[data-gallery="film"] .gallery::before, [data-gallery="film"] .gallery::after { content: ""; position: absolute; left: 12px; right: 12px; height: 12px; background: var(--hole); -webkit-mask: var(--holes-x) 0 0 / 26px 12px repeat-x; mask: var(--holes-x) 0 0 / 26px 12px repeat-x; }
+[data-gallery="film"] .gallery::before { top: 15px; }
+[data-gallery="film"] .gallery::after { bottom: 15px; }
+[data-gallery="film"] .gallery figure { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 5; border-radius: 3px; background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+[data-gallery="film"] .gallery figure img { filter: saturate(0.92) contrast(1.04); }
+[data-gallery="film"] .gallery figcaption { font-size: 0.8rem; padding: 26px 10px 10px; }
+@media (max-width: 860px) {
+  [data-gallery="film"] .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+  [data-gallery="film"] .gallery figure:first-child { grid-row: span 2; aspect-ratio: auto; }
+}
+@media (max-width: 560px) {
+  [data-gallery="film"] .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px 40px; }
+  [data-gallery="film"] .gallery::before, [data-gallery="film"] .gallery::after { left: auto; right: auto; top: 10px; bottom: 10px; width: 12px; height: auto; -webkit-mask: var(--holes-y) 0 0 / 12px 26px repeat-y; mask: var(--holes-y) 0 0 / 12px 26px repeat-y; }
+  [data-gallery="film"] .gallery::before { left: 14px; }
+  [data-gallery="film"] .gallery::after { right: 14px; }
+}

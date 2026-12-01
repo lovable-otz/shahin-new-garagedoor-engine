@@ -1,0 +1,100 @@
+/* ---------- expect: new designs column (variant-6), brand (variant-7), ticks (variant-8), bubbles (variant-9) ----------
+   Existing designs (list, split, dark, panel, icons, dashed) live in site.css (the first) and variants.css. */
+
+/* column: one narrow centred column (heading included); each point is a row
+   whose icon sits on a twin "door track" rail that runs down the left. */
+[data-expect="column"] .expect-section > .wrap > .section-head { max-width: 640px; margin-inline: auto; }
+[data-expect="column"] .expect { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin-inline: auto; border-top: 0; }
+[data-expect="column"] :is(.expect-item, .expect-item:nth-child(even)) { position: relative; grid-template-columns: 56px minmax(0, 1fr); gap: 24px; padding: 0 0 26px; border: 0; }
+[data-expect="column"] .expect-item:last-child { padding-bottom: 0; }
+[data-expect="column"] .expect-item:not(:last-child)::before {
+  content: ""; position: absolute; left: 24px; top: 56px; bottom: 0; width: 8px;
+  background: linear-gradient(90deg, var(--line-strong) 0 2px, transparent 2px 6px, var(--line-strong) 6px 8px);
+}
+[data-expect="column"] .expect-item .icon { position: relative; width: 56px; height: 56px; padding: 14px; border: 2px solid var(--brand); border-radius: 50%; background: var(--paper); color: var(--brand-ink-paper); }
+[data-expect="column"] .tone-white .expect-item .icon { background: var(--surface); color: var(--brand-ink); }
+[data-expect="column"] .expect-item > div { padding: 6px 0 24px; border-bottom: 1px solid var(--line); }
+[data-expect="column"] .expect-item:last-child > div { padding-bottom: 0; border-bottom: 0; }
+[data-expect="column"] .expect-item h3 { margin: 6px 0 6px; font-size: 1.22rem; }
+@media (max-width: 560px) {
+  [data-expect="column"] :is(.expect-item, .expect-item:nth-child(even)) { grid-template-columns: 48px minmax(0, 1fr); gap: 16px; }
+  [data-expect="column"] .expect-item .icon { width: 48px; height: 48px; padding: 11px; }
+  [data-expect="column"] .expect-item:not(:last-child)::before { left: 20px; top: 48px; }
+  [data-expect="column"] .expect-item h3 { margin-top: 3px; font-size: 1.15rem; }
+}
+
+/* brand: the whole section is a brand-colour band (fine dot pattern); four
+   columns split by thin rules, each icon in an on-brand circle. */
+[data-expect="brand"] .section.expect-section { position: relative; isolation: isolate; background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+[data-expect="brand"] .section.expect-section::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(color-mix(in srgb, var(--on-brand) 12%, transparent) 1.6px, transparent 2.2px) 0 0 / 22px 22px; }
+[data-expect="brand"] .expect-section :is(h2, h3, .lead, p) { color: var(--on-brand); }
+[data-expect="brand"] .expect-section .eyebrow { color: var(--on-brand); }
+[data-expect="brand"] .expect-section .eyebrow::before { background: var(--on-brand); box-shadow: 0 6px 0 -0.5px color-mix(in srgb, var(--on-brand) 35%, transparent); }
+[data-expect="brand"][data-eyebrow="pill"] .expect-section .eyebrow { background: color-mix(in srgb, var(--on-brand) 12%, transparent); }
+[data-expect="brand"][data-eyebrow="dots"] .expect-section .eyebrow::before { box-shadow: 14px 0 0 color-mix(in srgb, var(--on-brand) 40%, transparent); }
+[data-expect="brand"][data-eyebrow="plain"] .expect-section .eyebrow { border-bottom-color: var(--on-brand); }
+[data-expect="brand"][data-heads="underline"] .expect-section .section-head h2 { text-decoration-color: color-mix(in srgb, var(--on-brand) 35%, transparent); }
+[data-expect="brand"] .expect { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 0; }
+[data-expect="brand"] :is(.expect-item, .expect-item:nth-child(even)) { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 4px 26px 6px; border: 0; border-left: 1px solid color-mix(in srgb, var(--on-brand) 24%, transparent); }
+[data-expect="brand"] .expect-item:first-child { padding-left: 0; border-left: 0; }
+[data-expect="brand"] .expect-item .icon { width: 64px; height: 64px; padding: 17px; border-radius: 50%; background: var(--on-brand); color: var(--brand); box-shadow: 0 0 0 6px color-mix(in srgb, var(--on-brand) 14%, transparent); }
+[data-expect="brand"] .expect-item h3 { margin: 4px 0 8px; }
+[data-expect="brand"] .expect-item p { font-size: 0.98rem; }
+@media (max-width: 980px) {
+  [data-expect="brand"] .expect { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-expect="brand"] :is(.expect-item, .expect-item:nth-child(even)) { padding: 26px 0 26px 26px; }
+  [data-expect="brand"] .expect-item:nth-child(odd) { padding-left: 0; padding-right: 26px; border-left: 0; }
+  [data-expect="brand"] .expect-item:nth-child(-n+2) { padding-top: 0; }
+  [data-expect="brand"] .expect-item:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--on-brand) 24%, transparent); }
+}
+@media (max-width: 560px) {
+  [data-expect="brand"] .expect { grid-template-columns: minmax(0, 1fr); }
+  [data-expect="brand"] .expect-item:nth-child(n) { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; padding: 22px 0; border-left: 0; }
+  [data-expect="brand"] .expect-item:nth-child(n+2) { border-top: 1px solid color-mix(in srgb, var(--on-brand) 24%, transparent); }
+  [data-expect="brand"] .expect-item:first-child { padding-top: 0; }
+  [data-expect="brand"] .expect-item:last-child { padding-bottom: 0; }
+  [data-expect="brand"] .expect-item .icon { width: 56px; height: 56px; padding: 15px; box-shadow: none; }
+}
+
+/* ticks: four open columns, each with a left brand rule and a big icon
+   carrying a brand check badge. */
+[data-expect="ticks"] .expect { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); border-top: 0; }
+[data-expect="ticks"] :is(.expect-item, .expect-item:nth-child(even)) { position: relative; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 2px 0 4px 22px; border: 0; border-left: 4px solid var(--brand); }
+[data-expect="ticks"] .expect-item .icon { width: 68px; height: 68px; padding: 17px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); }
+/* The check badge on the icon's top-right: a brand dot + a drawn tick. */
+[data-expect="ticks"] .expect-item::before { content: ""; position: absolute; left: calc(22px + 46px); top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--paper); }
+[data-expect="ticks"] .tone-white .expect-item::before { box-shadow: 0 0 0 3px var(--surface); }
+[data-expect="ticks"] .expect-item::after { content: ""; position: absolute; left: calc(22px + 46px + 10px); top: 6px; width: 8px; height: 13px; border: solid var(--on-brand); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+[data-expect="ticks"] .expect-item h3 { margin: 0 0 6px; }
+@media (max-width: 980px) {
+  [data-expect="ticks"] .expect { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; }
+}
+@media (max-width: 560px) {
+  [data-expect="ticks"] .expect { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  [data-expect="ticks"] :is(.expect-item, .expect-item:nth-child(even)) { grid-template-columns: 60px minmax(0, 1fr); gap: 16px; padding-left: 18px; }
+  [data-expect="ticks"] .expect-item .icon { width: 60px; height: 60px; padding: 15px; }
+  [data-expect="ticks"] .expect-item::before { left: calc(18px + 38px); }
+  [data-expect="ticks"] .expect-item::after { left: calc(18px + 38px + 10px); }
+  [data-expect="ticks"] .expect-item h3 { margin-top: 2px; }
+}
+
+/* bubbles: two columns of rounded tinted speech bubbles; a brand icon circle
+   overlaps each bubble's left edge. */
+[data-expect="bubbles"] .expect { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 40px; border-top: 0; }
+[data-expect="bubbles"] :is(.expect-item, .expect-item:nth-child(even)) {
+  position: relative; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 132px;
+  margin: 0 0 0 38px; padding: 24px 30px 24px 60px; border: 0; border-radius: 40px;
+  background: color-mix(in srgb, var(--brand) 13%, var(--surface));
+}
+[data-expect="bubbles"] .expect-item::after { content: ""; position: absolute; right: 52px; bottom: -13px; width: 26px; height: 14px; background: inherit; clip-path: polygon(0 0, 100% 0, 85% 100%); }
+[data-expect="bubbles"] .expect-item .icon { position: absolute; left: -38px; top: 50%; width: 76px; height: 76px; margin-top: -38px; padding: 20px; border-radius: 50%; background: var(--brand); color: var(--on-brand); box-shadow: 0 0 0 6px var(--paper); }
+[data-expect="bubbles"] .tone-white .expect-item .icon { box-shadow: 0 0 0 6px var(--surface); }
+[data-expect="bubbles"] .expect-item h3 { margin: 0 0 4px; }
+[data-expect="bubbles"] .expect-item p { color: var(--ink-2); }
+@media (max-width: 860px) {
+  [data-expect="bubbles"] .expect { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  [data-expect="bubbles"] :is(.expect-item, .expect-item:nth-child(even)) { min-height: 0; margin-left: 30px; padding: 22px 22px 22px 46px; border-radius: 28px; }
+  [data-expect="bubbles"] .expect-item .icon { left: -30px; width: 60px; height: 60px; margin-top: -30px; padding: 15px; box-shadow: 0 0 0 5px var(--paper); }
+  [data-expect="bubbles"] .tone-white .expect-item .icon { box-shadow: 0 0 0 5px var(--surface); }
+  [data-expect="bubbles"] .expect-item::after { right: 36px; }
+}

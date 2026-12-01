@@ -1,0 +1,3 @@
+{
+  "_doc": "Spec §3.6 per-page overrides, used as written: { \"<domain>\": { \"/<path>/\": { \"title\": \"...\", \"description\": \"...\", \"h1\": \"...\" } } }"
+}

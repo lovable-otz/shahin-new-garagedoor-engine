@@ -1,0 +1,157 @@
+/* ---------- who: new designs banner (variant-5), center (variant-6), circle (variant-7), brand (variant-8), overlap (variant-9), framed (variant-10) ----------
+   Existing designs (left, right, dark, soft) live in site.css (the first) and variants.css.
+   Markup: .who-grid > .who-media (.who-photo, .who-inset, .who-badge) + .who-body
+   (.eyebrow, h2, .lead, .who-points, .btn-row). */
+
+/* banner: both photos as one wide banner across the top (main + inset side
+   by side), the place badge on its bottom edge; text below in two columns:
+   heading, lead and buttons left, the points right. */
+[data-who="banner"] .who-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(44px, 5vw, 64px); }
+[data-who="banner"] .who-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr); gap: 12px; margin: 0; padding: 0; }
+[data-who="banner"] .who-media:not(:has(.who-inset)) { grid-template-columns: minmax(0, 1fr); }
+[data-who="banner"] .who-photo::before { inset: auto 0 -14px auto; width: 46%; height: 14px; border-radius: 0 0 var(--radius-sm) var(--radius-sm); opacity: 1; background: var(--stripe); }
+[data-who="banner"] :is(.who-photo img, .who-photo .door-art, .who-inset img) { width: 100%; height: clamp(220px, 30vw, 380px); aspect-ratio: auto; object-fit: cover; border-radius: var(--radius); }
+[data-who="banner"] .who-inset { position: static; width: auto; border: 0; border-radius: var(--radius); background: none; box-shadow: var(--shadow-lg); }
+[data-who="banner"] .who-badge { left: 28px; top: auto; bottom: -30px; }
+[data-who="banner"] .who-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto auto 1fr; column-gap: clamp(32px, 5vw, 80px); align-items: start; }
+[data-who="banner"] .who-body > :not(.who-points) { grid-column: 1; }
+[data-who="banner"] .who-body > .eyebrow { justify-self: start; }
+[data-who="banner"] .who-body > .btn-row { margin-top: 26px; }
+[data-who="banner"] .who-points { grid-column: 2; grid-row: 1 / -1; margin: 0; padding: 0; border: 0; gap: 0; }
+[data-who="banner"] .who-points li { padding: 22px 0; border-top: 1px solid var(--line); }
+[data-who="banner"] .who-points li:first-child { padding-top: 4px; border-top: 0; }
+[data-who="banner"] .who-points li:last-child { padding-bottom: 0; }
+@media (max-width: 900px) {
+  [data-who="banner"] .who-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  [data-who="banner"] .who-body > * { grid-column: 1; }
+  [data-who="banner"] .who-points { grid-row: auto; margin: 28px 0 0; }
+  [data-who="banner"] .who-points li:first-child { padding-top: 22px; border-top: 1px solid var(--line); }
+  [data-who="banner"] .who-body > .btn-row { grid-row: 5; margin-top: 30px; }
+}
+@media (max-width: 600px) {
+  [data-who="banner"] .who-media { grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr); gap: 8px; }
+  [data-who="banner"] :is(.who-photo img, .who-photo .door-art, .who-inset img) { height: 210px; }
+  [data-who="banner"] .who-grid { gap: 60px; }
+  [data-who="banner"] .who-badge { left: 12px; bottom: -30px; }
+  [data-who="banner"] .who-photo::before { display: none; }
+}
+
+/* center: a centred text column first, the points side by side, then one
+   wide photo below with the place badge on its top edge and the second
+   photo overlapping its bottom-right corner. */
+[data-who="center"] .who-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(56px, 6vw, 80px); }
+[data-who="center"] .who-body { order: -1; max-width: 920px; margin-inline: auto; text-align: center; }
+[data-who="center"] .who-body .lead { max-width: 700px; margin-inline: auto; }
+[data-who="center"] .who-points { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 34px 0 32px; padding: 0; border: 0; text-align: left; }
+[data-who="center"] .who-points li { grid-template-columns: 1fr; align-content: start; gap: 12px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: var(--radius); }
+[data-who="center"] .tone-white .who-points li { background: var(--paper); }
+[data-who="center"] .who-body .btn-row { justify-content: center; }
+[data-who="center"] .who-media { margin: 0; padding: 0; }
+[data-who="center"] .who-photo::before { inset: auto -16px -16px auto; width: 46%; height: 70%; }
+[data-who="center"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 21 / 8; }
+[data-who="center"] .who-badge { left: 50%; top: 0; transform: translate(-50%, -50%); max-width: calc(100% - 24px); white-space: nowrap; }
+[data-who="center"] .who-inset { right: 28px; bottom: -40px; width: 22%; }
+@media (max-width: 900px) {
+  [data-who="center"] .who-media { padding-bottom: 40px; }
+  [data-who="center"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 16 / 9; }
+  [data-who="center"] .who-inset { right: 14px; bottom: 0; width: 34%; }
+}
+@media (max-width: 600px) {
+  [data-who="center"] .who-points { grid-template-columns: minmax(0, 1fr); }
+  [data-who="center"] .who-photo::before { inset: auto -8px -8px auto; }
+}
+
+/* circle: the main photo as a large circle with a brand ring, the second
+   photo a small circle on its edge, a dotted disc behind; text beside. */
+[data-who="circle"] .who-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+[data-who="circle"] .who-media { margin: 0 12px 0 0; padding: 18px 18px 18px 0; }
+[data-who="circle"] .who-photo::before { inset: auto auto -18px -14px; width: 50%; height: auto; aspect-ratio: 1; border-radius: 50%; opacity: 0.35; }
+[data-who="circle"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 10px var(--paper), 0 0 0 16px var(--brand), var(--shadow-lg); }
+[data-who="circle"] .tone-white :is(.who-photo img, .who-photo .door-art) { box-shadow: 0 0 0 10px var(--surface), 0 0 0 16px var(--brand), var(--shadow-lg); }
+[data-who="circle"] .who-inset { right: -6px; bottom: 10px; width: 34%; border-radius: 50%; border-width: 8px; }
+[data-who="circle"] .who-inset img { aspect-ratio: 1; }
+[data-who="circle"] .who-badge { left: -4px; top: auto; bottom: 14%; border-radius: 999px; padding-right: 22px; }
+[data-who="circle"] .who-badge .icon { border-radius: 50%; }
+[data-who="circle"] .who-points { border-top: 0; padding-top: 0; }
+[data-who="circle"] .who-points li { padding: 18px 20px; border-radius: var(--radius-sm); background: var(--surface); }
+[data-who="circle"] .tone-white .who-points li { background: var(--brand-soft); }
+[data-who="circle"] .who-points .icon { border-radius: 50%; }
+[data-who="circle"] .tone-white .who-points .icon { background: var(--surface); }
+@media (max-width: 900px) {
+  [data-who="circle"] .who-grid { grid-template-columns: minmax(0, 1fr); }
+  [data-who="circle"] .who-media { width: min(100%, 440px); margin: 0 auto; padding: 12px 12px 12px 0; }
+  [data-who="circle"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 1; box-shadow: 0 0 0 8px var(--paper), 0 0 0 13px var(--brand), var(--shadow-lg); }
+  [data-who="circle"] .tone-white :is(.who-photo img, .who-photo .door-art) { box-shadow: 0 0 0 8px var(--surface), 0 0 0 13px var(--brand), var(--shadow-lg); }
+  [data-who="circle"] .who-photo::before { inset: auto auto -10px -6px; }
+  [data-who="circle"] .who-inset { right: 0; width: 34%; border-width: 6px; }
+}
+
+/* brand: a brand-colour band; the photo framed in white and tilted, the
+   second photo a smaller white-framed print; all text in --on-brand. */
+[data-who="brand"] .section.who { position: relative; isolation: isolate; background: var(--brand); color: var(--on-brand); border-color: transparent; }
+[data-who="brand"] .section.who::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--motif-dark); pointer-events: none; }
+[data-who="brand"] .who :is(h2, h3, .lead, .who-points p) { color: var(--on-brand); }
+[data-who="brand"] .who .eyebrow { color: var(--on-brand); }
+[data-who="brand"] .who .eyebrow::before { background: var(--on-brand); box-shadow: 0 6px 0 -0.5px color-mix(in srgb, var(--on-brand) 45%, transparent); }
+[data-who="brand"] .who-points { border-top-color: color-mix(in srgb, var(--on-brand) 30%, transparent); }
+[data-who="brand"] .who-points .icon { background: color-mix(in srgb, var(--on-brand) 14%, transparent); color: var(--on-brand); }
+[data-who="brand"] .who .btn-dark { background: var(--on-brand); color: var(--brand); }
+[data-who="brand"] .who .btn-dark:hover { background: color-mix(in srgb, var(--on-brand) 88%, var(--brand)); }
+[data-who="brand"] .who .btn-outline { border-color: var(--on-brand); color: var(--on-brand); }
+[data-who="brand"] .who .btn-outline:hover { background: var(--on-brand); color: var(--brand); }
+[data-who="brand"] .who :focus-visible { outline-color: var(--on-brand); }
+[data-who="brand"] .who-media { margin: 0 34px 0 8px; padding-bottom: 56px; }
+[data-who="brand"] .who-photo { transform: rotate(-2deg); }
+[data-who="brand"] .who-photo::before { display: none; }
+[data-who="brand"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 4 / 4.4; background: #fff; border: 12px solid #fff; border-radius: 4px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6); }
+[data-who="brand"] .who-inset { right: -34px; width: 46%; border: 8px solid #fff; border-radius: 4px; background: #fff; transform: rotate(3deg); box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.6); }
+[data-who="brand"] .who-badge { left: 22px; top: 22px; transform: rotate(-2deg); }
+@media (max-width: 900px) {
+  [data-who="brand"] .who-media { margin: 0 8px; padding-bottom: 40px; }
+  [data-who="brand"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 16 / 11; border-width: 8px; }
+  [data-who="brand"] .who-inset { right: 4px; width: 38%; border-width: 5px; }
+  [data-who="brand"] .who-badge { left: 14px; top: 14px; }
+}
+
+/* overlap: a big photo on the left; the text sits on a white card that
+   overlaps the photo's right edge, with a shadow. */
+[data-who="overlap"] .who-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; align-items: start; }
+[data-who="overlap"] .who-media { grid-column: 1 / span 8; grid-row: 1; margin: 0; padding: 0; }
+[data-who="overlap"] .who-photo::before { inset: auto auto -18px -18px; width: 40%; height: 46%; }
+[data-who="overlap"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 4 / 3.5; border-radius: var(--radius); }
+[data-who="overlap"] .who-inset { right: auto; left: 22px; bottom: 22px; width: 32%; }
+[data-who="overlap"] .who-body { grid-column: 7 / -1; grid-row: 1; align-self: end; margin-top: clamp(64px, 9vw, 120px); position: relative; z-index: 1; padding: clamp(30px, 3.5vw, 48px); background: #fff; color: var(--ink-2); border-radius: var(--radius); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 34px 70px -26px rgba(0, 0, 0, 0.38); }
+[data-who="overlap"] .who-body .eyebrow { color: var(--brand-ink); }
+[data-who="overlap"] .who-points { margin: 24px 0 28px; padding-top: 22px; gap: 18px; }
+@media (max-width: 900px) {
+  [data-who="overlap"] .who-grid { grid-template-columns: minmax(0, 1fr); }
+  [data-who="overlap"] .who-media { grid-column: 1; padding-bottom: 0; }
+  [data-who="overlap"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 16 / 11; }
+  [data-who="overlap"] .who-inset { display: none; }
+  [data-who="overlap"] .who-body { grid-column: 1; grid-row: 2; align-self: auto; margin: -72px 12px 0; }
+}
+@media (max-width: 600px) {
+  [data-who="overlap"] .who-body { margin: -48px 6px 0; padding: 24px 20px; }
+}
+
+/* framed: the photo in a thick double frame (brand border + mat, then an
+   offset brand outline); the text set off by a vertical brand rule. */
+[data-who="framed"] .who-media { margin: 14px 40px 14px 14px; padding: 0 0 60px; }
+[data-who="framed"] .who-photo { padding: 10px; background: var(--surface); border: 6px solid var(--brand); outline: 2px solid var(--brand); outline-offset: 8px; border-radius: 2px; }
+[data-who="framed"] .who-photo::before { display: none; }
+[data-who="framed"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 4 / 4.2; border-radius: 0; box-shadow: none; }
+[data-who="framed"] .who-inset { right: -40px; bottom: 0; width: 44%; border: 8px solid var(--surface); border-radius: 2px; outline: 2px solid var(--brand); background: var(--surface); }
+[data-who="framed"] .who-badge { left: -14px; top: auto; bottom: 18px; border-radius: 2px; border-left: 4px solid var(--brand); }
+[data-who="framed"] .who-body { border-left: 4px solid var(--brand); padding: 6px 0 6px clamp(24px, 3vw, 40px); }
+[data-who="framed"] .who-points { border-top-style: dashed; }
+[data-who="framed"] .who-points .icon { background: none; border: 2px solid var(--brand); border-radius: 50%; }
+@media (max-width: 900px) {
+  [data-who="framed"] .who-media { margin: 12px 12px 4px; padding-bottom: 56px; }
+  [data-who="framed"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 16 / 11; }
+  [data-who="framed"] .who-photo { padding: 6px; border-width: 4px; outline-offset: 6px; }
+  [data-who="framed"] .who-inset { right: 8px; width: 40%; border-width: 5px; }
+  [data-who="framed"] .who-badge { left: -6px; bottom: 12px; }
+}
+@media (max-width: 600px) {
+  [data-who="framed"] .who-badge { top: 16px; bottom: auto; }
+}

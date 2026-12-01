@@ -1,0 +1,160 @@
+/* ---------- header: new designs rule (variant-2), center (variant-5), brand (variant-6), float (variant-7), split (variant-8), tint (variant-9), pills (variant-10) ----------
+   Existing designs (light, dark, paper) live in site.css (the first) and variants.css.
+   Desktop nav looks are scoped to min-width: 1081px so the open mobile panel
+   (≤1080px, a fixed white sheet under the bar) keeps the base, readable look.
+   A design that changes the bar's height moves the mobile panel's top edge
+   to match (base: --header-h + the 4px brand line). */
+
+/* ---- rule: white bar, small uppercase nav, double rule (thick ink + thin) along the bottom ---- */
+[data-header="rule"] .site-header { border-bottom: 0; }
+[data-header="rule"] .site-header::before { display: none; }
+[data-header="rule"] .site-header::after { content: ""; display: block; height: 8px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); }
+[data-header="rule"] .brand-name { font-size: 1.2rem; }
+@media (min-width: 1081px) {
+  [data-header="rule"] .nav { padding-right: 22px; border-right: 1px solid var(--line-strong); }
+  [data-header="rule"] .nav-list { gap: 6px; }
+  [data-header="rule"] .nav-link { padding: 10px 8px; font-size: 0.78rem; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: underline 2px transparent; text-underline-offset: 9px; transition: text-decoration-color 0.15s ease; }
+  [data-header="rule"] .nav-link:hover { color: var(--ink); text-decoration-color: var(--line-strong); }
+  [data-header="rule"] .nav-link[aria-current="page"] { color: var(--ink); text-decoration-color: var(--brand); }
+  [data-header="rule"] .nav-caret { margin-left: -6px; }
+}
+@media (max-width: 1080px) {
+  [data-header="rule"] .nav { top: calc(var(--header-h) + 8px); }
+  [data-header="rule"] .nav-link { font-size: 0.86rem; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; }
+}
+
+/* ---- center: desktop masthead, logo + name centred on top (call far right), nav centred underneath ---- */
+@media (min-width: 1081px) {
+  [data-header="center"] { --header-h: 118px; }
+  [data-header="center"] .header-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 70px 48px;
+    grid-template-areas: ". brand call" "nav nav nav"; gap: 0 24px; min-height: 0;
+  }
+  [data-header="center"] .brand { grid-area: brand; margin: 0; justify-self: center; }
+  [data-header="center"] .brand img { height: 50px; }
+  [data-header="center"] .brand.has-logo .brand-name { font-size: 1.3rem; }
+  [data-header="center"] .header-call { grid-area: call; justify-self: end; }
+  [data-header="center"] .nav { grid-area: nav; justify-content: center; align-self: stretch; border-top: 1px solid var(--line); }
+  [data-header="center"] .nav-list { gap: clamp(8px, 1.6vw, 22px); }
+  [data-header="center"] .nav-link { padding-block: 6px; }
+  [data-header="center"] .nav-link[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--brand); border-radius: 0; }
+  [data-header="center"] .nav-menu { left: 50%; transform: translate(-50%, 6px); }
+  [data-header="center"] :is(.has-menu:hover, .has-menu:focus-within, .has-menu.is-open) > .nav-menu { transform: translate(-50%, 0); }
+}
+
+/* ---- brand: the whole bar in the brand colour; call button inverted ---- */
+[data-header="brand"] .site-header { background: var(--brand); border-bottom-color: var(--brand-deep); }
+[data-header="brand"] .site-header::before { background: var(--brand-deep); }
+[data-header="brand"] .brand { color: var(--on-brand); }
+[data-header="brand"] .brand img { background: #fff; border-radius: var(--radius-sm); padding: 3px; }
+[data-header="brand"] .header-call { background: var(--ink); color: #fff; }
+[data-header="brand"] .header-call:hover { background: #000; }
+[data-header="brand"] .nav-toggle { background: transparent; border-color: color-mix(in srgb, var(--on-brand) 50%, transparent); color: var(--on-brand); }
+@media (min-width: 1081px) {
+  [data-header="brand"] .nav-link { color: var(--on-brand); text-decoration: underline 2px transparent; text-underline-offset: 8px; }
+  [data-header="brand"] :is(.nav-link:hover, .nav-link[aria-current="page"]) { color: var(--on-brand); text-decoration-color: currentColor; }
+  [data-header="brand"] .nav-caret { color: var(--on-brand); }
+}
+
+/* ---- float: a rounded floating card inset from the page edges; still sticky ---- */
+[data-header="float"] .site-header { background: transparent; border-bottom: 0; padding: 12px var(--gutter) 0; pointer-events: none; }
+[data-header="float"] .site-header::before { display: none; }
+[data-header="float"] .header-inner {
+  pointer-events: auto; max-width: calc(var(--wrap) - 2 * var(--gutter)); min-height: calc(var(--header-h) - 8px);
+  padding: 0 10px 0 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(20, 23, 28, 0.05), 0 18px 36px -18px rgba(20, 23, 28, 0.35);
+}
+[data-header="float"] .brand img { height: 42px; }
+[data-header="float"] .nav-toggle { border-radius: 50%; }
+@media (min-width: 1081px) {
+  [data-header="float"] .nav-link { border-radius: 999px; }
+  [data-header="float"] .nav-link:hover { background: var(--paper); color: var(--ink); }
+}
+@media (max-width: 1080px) {
+  [data-header="float"] .header-inner { padding-right: 8px; }
+  [data-header="float"] .nav {
+    inset: calc(var(--header-h) + 14px) var(--gutter) auto; max-height: calc(100dvh - var(--header-h) - 28px);
+    padding: 6px 22px 14px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  }
+  [data-header="float"] .nav-item:last-child { border-bottom: 0; }
+  /* The open menu is a card, so dim the page around it. */
+  [data-header="float"] .site-header.nav-open::after { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(20, 23, 28, 0.4); }
+}
+@media (max-width: 760px) {
+  [data-header="float"] .nav { max-height: calc(100dvh - var(--header-h) - 104px); }
+}
+
+/* ---- split: the logo sits on a solid brand block reaching the left edge; nav on white ---- */
+[data-header="split"] .site-header::before { display: none; }
+[data-header="split"] .brand { align-self: stretch; position: relative; isolation: isolate; padding-right: clamp(34px, 3.4vw, 52px); color: var(--on-brand); }
+[data-header="split"] .brand::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 0 -100vw; background: var(--brand);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+}
+[data-header="split"] .brand img { background: #fff; border-radius: var(--radius-sm); padding: 3px; }
+[data-header="split"] .header-call { background: var(--ink); color: #fff; }
+[data-header="split"] .header-call:hover { background: #000; }
+@media (min-width: 1081px) {
+  [data-header="split"] .nav-link[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--brand); border-radius: 0; }
+}
+@media (max-width: 1080px) {
+  [data-header="split"] .nav { top: calc(var(--header-h) + 1px); }
+}
+
+/* ---- tint: soft brand-tinted bar, nav links as rounded pills, thin brand line at the bottom ---- */
+[data-header="tint"] .site-header { background: var(--brand-soft); border-bottom: 2px solid var(--brand); }
+[data-header="tint"] .site-header::before { display: none; }
+@media (min-width: 1081px) {
+  [data-header="tint"] .nav-list { gap: 4px; }
+  [data-header="tint"] .nav-item { border-radius: 999px; transition: background-color 0.15s ease; }
+  [data-header="tint"] .nav-link { padding: 8px 14px; border-radius: 999px; }
+  [data-header="tint"] .has-menu .nav-link { padding-right: 10px; }
+  [data-header="tint"] .nav-caret { margin-left: -6px; margin-right: 4px; }
+  [data-header="tint"] .nav-item:hover { background: var(--surface); }
+  [data-header="tint"] .nav-link:hover { color: var(--ink); }
+  [data-header="tint"] .nav-item:has(> .nav-link[aria-current="page"]) { background: var(--brand); }
+  [data-header="tint"] .nav-item:has(> .nav-link[aria-current="page"]) > :is(.nav-link, .nav-caret) { color: var(--on-brand); }
+}
+@media (max-width: 1080px) {
+  [data-header="tint"] .nav { top: calc(var(--header-h) + 2px); }
+  [data-header="tint"] .nav-toggle { background: var(--surface); border-color: var(--brand-tint); }
+}
+
+/* ---- pills: nav grouped in one rounded segmented control in the middle; call button apart ---- */
+[data-header="pills"] .site-header::before { display: none; }
+@media (min-width: 1081px) {
+  [data-header="pills"] .brand { margin-right: 0; }
+  [data-header="pills"] .nav { margin-inline: auto; }
+  [data-header="pills"] .nav-list { gap: 2px; padding: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; box-shadow: inset 0 1px 2px rgba(20, 23, 28, 0.06); }
+  [data-header="pills"] .nav-item { border-radius: 999px; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+  [data-header="pills"] .nav-link { padding: 7px 14px; font-size: 0.93rem; }
+  [data-header="pills"] .has-menu .nav-link { padding-right: 8px; }
+  [data-header="pills"] .nav-caret { height: 32px; margin-left: -4px; margin-right: 4px; }
+  [data-header="pills"] .nav-item:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+  [data-header="pills"] .nav-item:has(> .nav-link[aria-current="page"]) { background: var(--surface); box-shadow: 0 1px 2px rgba(20, 23, 28, 0.1), 0 0 0 1px var(--line); }
+  [data-header="pills"] .nav-link:hover { color: var(--ink); }
+  [data-header="pills"] .header-call { border-radius: 999px; }
+}
+@media (min-width: 1081px) and (max-width: 1240px) {
+  [data-header="pills"] .nav-link { padding-inline: 10px; }
+  [data-header="pills"] .has-menu .nav-link { padding-right: 6px; }
+}
+@media (max-width: 1080px) {
+  [data-header="pills"] .nav { top: calc(var(--header-h) + 1px); }
+}
+
+/* Narrow desktops (base already tightens the nav here): keep every nav label
+   on one line; where the bar is still too full, the call button drops the
+   number and keeps "Call", as it does below 1080px. */
+@media (min-width: 1081px) and (max-width: 1240px) {
+  :is([data-header="rule"], [data-header="float"], [data-header="split"], [data-header="tint"], [data-header="pills"]) .nav-link { white-space: nowrap; }
+  :is([data-header="rule"], [data-header="float"], [data-header="split"], [data-header="tint"], [data-header="pills"]) .header-inner { gap: 16px; }
+  [data-header="rule"] .nav { padding-right: 14px; }
+  [data-header="rule"] .nav-list { gap: 0; }
+  [data-header="rule"] .nav-link { letter-spacing: 0.1em; }
+  [data-header="tint"] .nav-link { padding-inline: 10px; }
+}
+/* The floating card is inset from the edges, so it runs out of room first. */
+@media (min-width: 1081px) and (max-width: 1200px) {
+  [data-header="float"] .header-call .call-number { display: none; }
+}

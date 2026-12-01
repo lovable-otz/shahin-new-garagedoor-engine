@@ -1,0 +1,104 @@
+/* ---------- trust: new designs badges (variant-5), ticker (variant-6), pills (variant-7), boxed (variant-8), float (variant-9), brand (variant-10) ----------
+   Existing designs (line, stack, dark, dashed) live in site.css (the first) and variants.css.
+   Markup (trustBar in render/sections.js): .trustbar > .wrap > ul > li > svg.icon + span. */
+
+/* ---- badges: large round icon badges centred above short text, centred row ---- */
+[data-trust="badges"] .trustbar { background: var(--paper); border-bottom: 1px solid var(--line); }
+[data-trust="badges"] .trustbar ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px clamp(16px, 4vw, 56px); padding-block: clamp(30px, 4vw, 44px); }
+[data-trust="badges"] .trustbar li { flex: 0 1 190px; flex-direction: column; gap: 14px; padding: 0; border: 0; text-align: center; font: 700 0.98rem/1.3 var(--font-display); }
+[data-trust="badges"] .trustbar li:first-child { padding-left: 0; }
+[data-trust="badges"] .trustbar .icon { width: 72px; height: 72px; padding: 19px; background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--brand-tint); }
+@media (max-width: 980px) {
+  [data-trust="badges"] .trustbar ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 24px 14px; }
+}
+@media (max-width: 700px) {
+  [data-trust="badges"] .trustbar ul { grid-template-columns: 1fr 1fr; }
+  [data-trust="badges"] .trustbar li { padding: 0; font-size: 0.93rem; }
+  [data-trust="badges"] .trustbar li:first-child { padding-left: 0; }
+  [data-trust="badges"] .trustbar .icon { width: 60px; height: 60px; padding: 16px; }
+}
+
+/* ---- ticker: one compact strip, small uppercase items split by brand dots, small inline icons ---- */
+[data-trust="ticker"] .trustbar { background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: inset 0 3px 0 var(--brand); }
+[data-trust="ticker"] .trustbar ul { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 2px; padding-block: 15px 12px; }
+[data-trust="ticker"] .trustbar li { gap: 8px; padding: 2px 0; border: 0; white-space: nowrap; font: 750 0.74rem/1.3 var(--font); letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink); }
+[data-trust="ticker"] .trustbar li:first-child { padding-left: 0; }
+[data-trust="ticker"] .trustbar li + li::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 12px 0 20px; background: var(--brand); transform: rotate(45deg); }
+[data-trust="ticker"] .trustbar .icon { width: 16px; height: 16px; padding: 0; border-radius: 0; background: none; color: var(--brand-ink); }
+@media (max-width: 980px) {
+  [data-trust="ticker"] .trustbar ul { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: center; gap: 8px clamp(16px, 4vw, 40px); padding-block: 14px 12px; }
+  [data-trust="ticker"] .trustbar li { white-space: normal; padding: 0; border: 0; font-size: 0.7rem; letter-spacing: 0.08em; }
+  [data-trust="ticker"] .trustbar li:first-child { padding-left: 0; }
+  [data-trust="ticker"] .trustbar li + li::before { display: none; }
+}
+
+/* ---- pills: each item a rounded white chip, centred, wrapping ---- */
+[data-trust="pills"] .trustbar { background: var(--paper); border-bottom: 0; }
+[data-trust="pills"] .trustbar ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; padding-block: clamp(18px, 2.6vw, 26px); }
+[data-trust="pills"] .trustbar li { gap: 10px; padding: 5px 18px 5px 5px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-size: 0.95rem; box-shadow: 0 1px 2px rgba(20, 23, 28, 0.05); }
+[data-trust="pills"] .trustbar li:first-child { padding-left: 5px; }
+[data-trust="pills"] .trustbar .icon { width: 32px; height: 32px; padding: 7px; background: var(--brand); color: var(--on-brand); }
+@media (max-width: 700px) {
+  [data-trust="pills"] .trustbar ul { gap: 8px; }
+  [data-trust="pills"] .trustbar li { padding: 4px 14px 4px 4px; border: 1px solid var(--line-strong); font-size: 0.88rem; }
+  [data-trust="pills"] .trustbar li:first-child { padding-left: 4px; }
+  [data-trust="pills"] .trustbar .icon { width: 28px; height: 28px; padding: 6px; }
+}
+
+/* ---- boxed: one bordered container of equal boxes with vertical dividers, brand top edge ---- */
+[data-trust="boxed"] .trustbar { background: var(--paper); border-bottom: 0; padding-top: clamp(20px, 3vw, 32px); }
+[data-trust="boxed"] .trustbar ul { background: var(--surface); border: 1px solid var(--line-strong); border-top: 4px solid var(--brand); border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+[data-trust="boxed"] .trustbar li { gap: 14px; padding: 20px 22px; border: 0; border-left: 1px solid var(--line); }
+[data-trust="boxed"] .trustbar li:first-child { padding-left: 22px; border-left: 0; }
+[data-trust="boxed"] .trustbar .icon { width: 40px; height: 40px; padding: 9px; border-radius: var(--radius-sm); background: var(--brand); color: var(--on-brand); }
+@media (max-width: 980px) {
+  [data-trust="boxed"] .trustbar ul { grid-template-columns: 1fr 1fr; }
+  [data-trust="boxed"] .trustbar li { border: 0; border-top: 1px solid var(--line); }
+  [data-trust="boxed"] .trustbar li:nth-child(even) { border-left: 1px solid var(--line); }
+  [data-trust="boxed"] .trustbar li:nth-child(-n+2) { border-top: 0; }
+}
+@media (max-width: 600px) {
+  [data-trust="boxed"] .trustbar li { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 14px; }
+  [data-trust="boxed"] .trustbar li:first-child { padding-left: 14px; }
+  [data-trust="boxed"] .trustbar .icon { width: 34px; height: 34px; padding: 7px; }
+}
+
+/* ---- float: white shadow cards overlapping the bottom edge of the hero ----
+   The hero above gets extra bottom padding of the same height, so the cards
+   only ever cover that added strip (never the hero's text or buttons). */
+[data-trust="float"] { --trust-lift: clamp(34px, 4vw, 48px); }
+[data-trust="float"] :is(.hero, .page-hero):has(+ .trustbar) { padding-bottom: var(--trust-lift); }
+[data-trust="float"] .trustbar { position: relative; z-index: 2; background: transparent; border: 0; }
+[data-trust="float"] :is(.hero, .page-hero) + .trustbar { margin-top: calc(-1 * var(--trust-lift)); }
+[data-trust="float"] .trustbar ul { gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+[data-trust="float"] .trustbar li {
+  gap: 14px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 2px 4px rgba(20, 23, 28, 0.05), 0 20px 40px -20px rgba(20, 23, 28, 0.4);
+}
+[data-trust="float"] .trustbar li:first-child { padding-left: 20px; }
+[data-trust="float"] .trustbar .icon { width: 40px; height: 40px; padding: 9px; }
+@media (max-width: 980px) {
+  [data-trust="float"] .trustbar ul { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  [data-trust="float"] .trustbar ul { gap: 10px; }
+  [data-trust="float"] .trustbar li { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid var(--line); }
+  [data-trust="float"] .trustbar li:first-child { padding-left: 14px; }
+  [data-trust="float"] .trustbar .icon { width: 34px; height: 34px; padding: 7px; }
+}
+
+/* ---- brand: full-width brand-colour strip, --on-brand text and outline icons ---- */
+[data-trust="brand"] .trustbar { background: var(--brand); border-bottom: 0; color: var(--on-brand); }
+[data-trust="brand"] .trustbar li { justify-content: center; padding: 18px 16px; color: var(--on-brand); font-weight: 700; border-left: 1px solid color-mix(in srgb, var(--on-brand) 24%, transparent); }
+[data-trust="brand"] .trustbar li:first-child { padding-left: 16px; border-left: 0; }
+[data-trust="brand"] .trustbar .icon { padding: 6px; background: transparent; color: var(--on-brand); border: 1.5px solid color-mix(in srgb, var(--on-brand) 60%, transparent); }
+@media (max-width: 980px) {
+  [data-trust="brand"] .trustbar ul { grid-template-columns: 1fr 1fr; }
+  [data-trust="brand"] .trustbar li { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--on-brand) 24%, transparent); }
+  [data-trust="brand"] .trustbar li:nth-child(even) { border-left: 1px solid color-mix(in srgb, var(--on-brand) 24%, transparent); }
+  [data-trust="brand"] .trustbar li:nth-child(-n+2) { border-top: 0; }
+}
+@media (max-width: 600px) {
+  [data-trust="brand"] .trustbar li { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 8px; padding: 16px 14px; font-size: 0.93rem; }
+  [data-trust="brand"] .trustbar li:first-child { padding-left: 14px; }
+}

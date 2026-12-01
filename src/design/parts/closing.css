@@ -1,0 +1,129 @@
+/* ---------- closing: new designs gradient (variant-5), center (variant-7), ticket (variant-8), outline (variant-9), bar (variant-10) ----------
+   Existing designs (dark, light, brand, inset, split) live in site.css (the first) and variants.css. */
+
+/* gradient: a brand → deep gradient band with a large ring and a soft glow;
+   heading, text and buttons centred. The far end of the gradient moves away
+   from the text colour (darker under white text, lighter under dark text),
+   so the text keeps its contrast; without relative colours it stays flat. */
+[data-closing="gradient"] .closing { background: var(--brand); color: var(--on-brand); }
+@supports (color: rgb(from white r g b)) {
+  [data-closing="gradient"] .closing { background: linear-gradient(115deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 45%, rgb(from var(--on-brand) calc(255 - r) calc(255 - g) calc(255 - b))) 100%); }
+}
+[data-closing="gradient"] .closing::before { right: -140px; top: -190px; width: 480px; height: 480px; background: none; border: 2px solid color-mix(in srgb, var(--on-brand) 22%, transparent); box-shadow: 0 0 0 46px color-mix(in srgb, var(--on-brand) 5%, transparent); }
+[data-closing="gradient"] .closing::after { background: radial-gradient(circle at 12% 115%, color-mix(in srgb, var(--on-brand) 12%, transparent), transparent 42%); }
+[data-closing="gradient"] .closing-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; max-width: 900px; text-align: center; padding-block: clamp(64px, 8vw, 108px); }
+[data-closing="gradient"] .closing :is(h2, p) { color: var(--on-brand); }
+[data-closing="gradient"] .closing h2 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.3rem); margin-bottom: 14px; }
+[data-closing="gradient"] .closing p { max-width: 36em; margin-inline: auto; font-size: 1.15rem; }
+[data-closing="gradient"] .closing .btn-row { justify-content: center; }
+[data-closing="gradient"] .closing .btn-primary { background: var(--surface); color: var(--brand-ink); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45); }
+[data-closing="gradient"] .closing .btn-primary:hover { background: var(--paper); }
+[data-closing="gradient"] .closing .btn-light { border-color: var(--on-brand); color: var(--on-brand); }
+[data-closing="gradient"] .closing .btn-light:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* center: a big rounded tinted card on paper, everything centred: a small
+   door badge, a large heading, the text and the buttons. */
+[data-closing="center"] .closing { background: var(--paper); color: var(--ink-2); }
+[data-closing="center"] .closing::before, [data-closing="center"] .closing::after { display: none; }
+[data-closing="center"] .closing-inner {
+  position: relative; overflow: hidden; isolation: isolate;
+  grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 26px; text-align: center;
+  width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--wrap) - 2 * var(--gutter)); margin-block: clamp(40px, 6vw, 72px);
+  padding: clamp(40px, 6vw, 80px) clamp(22px, 5vw, 72px);
+  border: 1px solid var(--brand-tint); border-radius: max(28px, calc(var(--radius) * 1.5)); background: color-mix(in srgb, var(--brand) 13%, var(--surface));
+}
+[data-closing="center"] .closing-inner::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 0 0, var(--brand-tint) 0 130px, transparent 131px), radial-gradient(circle at 100% 100%, var(--brand-tint) 0 170px, transparent 171px); opacity: 0.7; }
+/* The badge: a small garage (peaked roof, a panelled door). */
+[data-closing="center"] .closing-inner::before {
+  content: ""; width: 76px; height: 64px;
+  clip-path: polygon(50% 0, 100% 34%, 100% 100%, 0 100%, 0 34%);
+  background: repeating-linear-gradient(180deg, var(--on-brand) 0 4px, transparent 4px 8px) 50% 30px / 44px 28px no-repeat, var(--brand);
+}
+[data-closing="center"] .closing-inner > div { max-width: 760px; }
+[data-closing="center"] .closing h2 { color: var(--ink); font-size: clamp(2.1rem, 1.4rem + 3vw, 3.5rem); margin-bottom: 14px; }
+[data-closing="center"] .closing p { max-width: 36em; margin-inline: auto; font-size: 1.15rem; }
+[data-closing="center"] .closing .btn-row { justify-content: center; }
+[data-closing="center"] .closing .btn-light { border-color: var(--ink); color: var(--ink); }
+[data-closing="center"] .closing .btn-light:hover { background: var(--ink); color: #fff; }
+
+/* ticket: a white ticket with a brand stub. Half-circle notches are cut from
+   both ends and from the top and bottom of the perforated (dashed) line
+   between the text and the buttons. Phones: the stub moves under the text. */
+[data-closing="ticket"] .closing { background: transparent; color: var(--ink-2); filter: drop-shadow(0 18px 26px rgba(20, 23, 28, 0.14)) drop-shadow(0 2px 3px rgba(20, 23, 28, 0.08)); }
+[data-closing="ticket"] .closing::before, [data-closing="ticket"] .closing::after { display: none; }
+[data-closing="ticket"] .closing-inner {
+  --stub: 330px; --notch: 18px;
+  --hole: #0000 var(--notch), #000 calc(var(--notch) + 0.5px);
+  grid-template-columns: minmax(0, 1fr) var(--stub); gap: 0; align-items: stretch;
+  width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--wrap) - 2 * var(--gutter)); margin-block: clamp(40px, 6vw, 72px); padding: 0;
+  border-radius: var(--radius); background: var(--surface);
+  -webkit-mask: radial-gradient(circle at 0 50%, var(--hole)), radial-gradient(circle at 100% 50%, var(--hole)), radial-gradient(circle at calc(100% - var(--stub)) 0, var(--hole)), radial-gradient(circle at calc(100% - var(--stub)) 100%, var(--hole));
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at 0 50%, var(--hole)), radial-gradient(circle at 100% 50%, var(--hole)), radial-gradient(circle at calc(100% - var(--stub)) 0, var(--hole)), radial-gradient(circle at calc(100% - var(--stub)) 100%, var(--hole));
+  mask-composite: intersect;
+}
+[data-closing="ticket"] .closing-inner > div:first-child { padding: clamp(30px, 4vw, 52px) clamp(30px, 4vw, 56px); }
+[data-closing="ticket"] .closing h2 { color: var(--ink); font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); }
+[data-closing="ticket"] .closing p { color: var(--ink-2); }
+[data-closing="ticket"] .closing .btn-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 10px; padding: 28px clamp(22px, 2.5vw, 32px); border-left: 3px dashed var(--surface); background: var(--brand); }
+[data-closing="ticket"] .closing .btn-primary { background: var(--surface); color: var(--brand-ink); }
+[data-closing="ticket"] .closing .btn-primary:hover { background: var(--paper); }
+[data-closing="ticket"] .closing .btn-light { border-color: var(--on-brand); color: var(--on-brand); }
+[data-closing="ticket"] .closing .btn-light:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+@media (max-width: 980px) {
+  [data-closing="ticket"] .closing-inner { --stub: 300px; }
+}
+@media (max-width: 700px) {
+  [data-closing="ticket"] .closing-inner {
+    --stub-h: 164px; --notch: 16px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto var(--stub-h);
+    -webkit-mask: radial-gradient(circle at 0 calc(100% - var(--stub-h)), var(--hole)), radial-gradient(circle at 100% calc(100% - var(--stub-h)), var(--hole));
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle at 0 calc(100% - var(--stub-h)), var(--hole)), radial-gradient(circle at 100% calc(100% - var(--stub-h)), var(--hole));
+    mask-composite: intersect;
+  }
+  [data-closing="ticket"] .closing-inner > div:first-child { padding: 30px 24px 28px; }
+  [data-closing="ticket"] .closing .btn-row { justify-content: center; padding: 20px 24px; border-left: 0; border-top: 3px dashed var(--surface); }
+}
+
+/* outline: a big outlined box on paper with brand corner brackets just
+   outside its corners (a viewfinder); text left, buttons right. */
+[data-closing="outline"] .closing { background: var(--paper); color: var(--ink-2); }
+[data-closing="outline"] .closing::before, [data-closing="outline"] .closing::after { display: none; }
+[data-closing="outline"] .closing-inner { position: relative; width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--wrap) - 2 * var(--gutter)); margin-block: clamp(48px, 7vw, 88px); padding: clamp(32px, 5vw, 64px); border: 2px solid var(--line-strong); }
+[data-closing="outline"] .closing-inner::before {
+  --c: var(--brand); --l: 46px; --t: 6px;
+  content: ""; position: absolute; inset: -12px; pointer-events: none;
+  background:
+    linear-gradient(var(--c) 0 0) top left / var(--l) var(--t), linear-gradient(var(--c) 0 0) top left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) top right / var(--l) var(--t), linear-gradient(var(--c) 0 0) top right / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom right / var(--t) var(--l);
+  background-repeat: no-repeat;
+}
+[data-closing="outline"] .closing h2 { color: var(--ink); font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem); }
+[data-closing="outline"] .closing p { color: var(--ink-2); }
+[data-closing="outline"] .closing .btn-light { border-color: var(--ink); color: var(--ink); }
+[data-closing="outline"] .closing .btn-light:hover { background: var(--ink); color: #fff; }
+@media (max-width: 600px) {
+  [data-closing="outline"] .closing-inner { width: calc(100% - 2 * var(--gutter) - 16px); padding: 28px 22px; }
+  [data-closing="outline"] .closing-inner::before { --l: 32px; --t: 5px; inset: -9px; }
+}
+
+/* bar: a compact, slim bar on paper: heading (and its short line) on the
+   left, buttons on the right, a thick brand edge down the left side. */
+[data-closing="bar"] .closing { background: var(--paper); color: var(--ink-2); }
+[data-closing="bar"] .closing::before, [data-closing="bar"] .closing::after { display: none; }
+[data-closing="bar"] .closing-inner {
+  position: relative; overflow: hidden; gap: 14px 32px;
+  width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--wrap) - 2 * var(--gutter)); margin-block: clamp(28px, 4vw, 44px);
+  padding: 20px 24px 20px 34px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow);
+}
+[data-closing="bar"] .closing-inner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--brand); }
+[data-closing="bar"] .closing h2 { margin: 0 0 2px; color: var(--ink); font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem); }
+[data-closing="bar"] .closing p { color: var(--muted); font-size: 0.98rem; }
+[data-closing="bar"] .closing .btn { min-height: 44px; padding-block: 0.55em; }
+[data-closing="bar"] .closing .btn-light { border-color: var(--ink); color: var(--ink); }
+[data-closing="bar"] .closing .btn-light:hover { background: var(--ink); color: #fff; }
+@media (min-width: 861px) { [data-closing="bar"] .closing .btn-row { flex-wrap: nowrap; } }
+@media (max-width: 860px) { [data-closing="bar"] .closing-inner { padding: 20px 20px 22px 28px; } }

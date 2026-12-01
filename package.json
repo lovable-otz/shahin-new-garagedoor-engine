@@ -1,0 +1,13 @@
+{
+  "name": "new-garagedoor-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds one garage-door business website from one content folder (docs/SITE-GENERATION-REFERENCE.md).",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node src/cli.js build",
+    "inspect": "node src/cli.js inspect",
+    "test": "node --test"
+  }
+}

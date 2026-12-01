@@ -1,0 +1,99 @@
+/* ---------- faq: new designs dark (variant-6), tint (variant-7), numbered (variant-8), center (variant-9), boxed (variant-10) ----------
+   Existing designs (side, cards, rules, edge, grid) live in site.css (the first) and variants.css.
+   Markup: section.section > .wrap > .faq-wrap > .section-head (eyebrow, h2 —
+   h1 on the FAQ page —, lead) + .faq > details > summary (text + plus icon)
+   + .answer. The first question is open. */
+
+/* ===== dark: the whole section is a dark band; heading on top, full-width accordion ===== */
+[data-faq="dark"] .section:has(> .wrap > .faq-wrap) { position: relative; isolation: isolate; padding-block: clamp(56px, 7vw, 96px); background: var(--night); color: var(--night-text); border-color: var(--night); }
+[data-faq="dark"] .section:has(> .wrap > .faq-wrap)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--motif-dark); pointer-events: none; }
+/* The band never merges with a same-tone neighbour. */
+[data-faq="dark"] .section:has(> .wrap > .faq-wrap) + .section { padding-top: clamp(56px, 7vw, 96px); border-top: 0; }
+[data-faq="dark"] .faq-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+[data-faq="dark"] .faq-wrap .section-head { position: static; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); column-gap: clamp(24px, 5vw, 64px); align-items: end; max-width: none; }
+[data-faq="dark"] .faq-wrap .section-head > :not(.lead) { grid-column: 1; }
+[data-faq="dark"] .faq-wrap .section-head .lead { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-bottom: 0.4em; color: var(--night-text); }
+[data-faq="dark"] .faq-wrap .section-head :is(h1, h2) { margin-bottom: 0; color: #fff; }
+[data-faq="dark"] .faq-wrap .eyebrow { color: var(--brand-on-night); }
+[data-faq="dark"] .faq { border-top: 1px solid rgba(255, 255, 255, 0.16); }
+[data-faq="dark"] .faq details { border-bottom: 1px solid rgba(255, 255, 255, 0.16); padding-inline: 22px; transition: background-color 0.2s ease; }
+[data-faq="dark"] .faq details[open] { background: rgba(0, 0, 0, 0.24); box-shadow: inset 3px 0 0 var(--brand); }
+[data-faq="dark"] .faq summary { align-items: center; padding: 22px 0; font-size: 1.16rem; color: #fff; }
+[data-faq="dark"] .faq summary:hover { color: var(--brand-on-night); }
+[data-faq="dark"] .faq summary .icon { width: 34px; height: 34px; padding: 8px; background: var(--brand); color: var(--on-brand); }
+[data-faq="dark"] .faq .answer { padding: 0 64px 24px 0; max-width: 980px; color: var(--night-text); }
+[data-faq="dark"] .faq .answer a { color: var(--brand-on-night); }
+[data-faq="dark"] .faq .answer :is(strong, b) { color: #fff; }
+@media (max-width: 760px) {
+  [data-faq="dark"] .faq-wrap .section-head { display: block; }
+  [data-faq="dark"] .faq-wrap .section-head :is(h1, h2) { margin-bottom: 0.5em; }
+  [data-faq="dark"] .faq details { padding-inline: 14px; }
+  [data-faq="dark"] .faq .answer { padding-right: 0; }
+}
+
+/* ===== tint: questions as tinted pills (list left, heading right); the open answer in white ===== */
+[data-faq="tint"] .faq-wrap { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); }
+[data-faq="tint"] .faq-wrap .section-head { order: 2; padding-top: 8px; }
+[data-faq="tint"] .faq-wrap .section-head h1 { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.8rem); }
+[data-faq="tint"] .faq { border-top: 0; display: grid; gap: 12px; }
+[data-faq="tint"] .faq details { border: 0; border-radius: 30px; background: color-mix(in srgb, var(--brand-soft) 45%, var(--brand-tint)); transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+[data-faq="tint"] .faq summary { align-items: center; padding: 15px 14px 15px 26px; border-radius: 30px; font-size: 1.04rem; }
+[data-faq="tint"] .faq summary .icon { width: 34px; height: 34px; padding: 8px; background: var(--surface); color: var(--ink); }
+[data-faq="tint"] .faq summary:hover .icon { background: var(--brand); color: var(--on-brand); }
+[data-faq="tint"] .faq details[open] { background: var(--surface); box-shadow: 0 0 0 2px var(--brand-tint), var(--shadow); }
+[data-faq="tint"] .faq details[open] summary { background: color-mix(in srgb, var(--brand-soft) 45%, var(--brand-tint)); }
+[data-faq="tint"] .faq details[open] summary .icon { background: var(--brand); color: var(--on-brand); }
+[data-faq="tint"] .faq .answer { padding: 16px 28px 24px; }
+@media (max-width: 860px) {
+  [data-faq="tint"] .faq-wrap { grid-template-columns: minmax(0, 1fr); }
+  [data-faq="tint"] .faq-wrap .section-head { order: 0; padding-top: 0; }
+  [data-faq="tint"] .faq summary { padding-left: 20px; }
+  [data-faq="tint"] .faq .answer { padding: 14px 20px 20px; }
+}
+
+/* ===== numbered: heading on top, questions numbered 01, 02 … in two columns, no boxes ===== */
+[data-faq="numbered"] .faq-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+[data-faq="numbered"] .faq-wrap .section-head { position: static; }
+[data-faq="numbered"] .faq { --num-w: 3.4rem; counter-reset: faq; border-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px clamp(28px, 4vw, 56px); align-items: start; }
+[data-faq="numbered"] .faq details { counter-increment: faq; border-bottom: 0; border-top: 2px solid var(--ink); }
+[data-faq="numbered"] .faq summary { display: grid; grid-template-columns: var(--num-w) minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 20px 0 18px; }
+[data-faq="numbered"] .faq summary::before { content: counter(faq, decimal-leading-zero); font: var(--head-weight, 800) 2.1rem/1 var(--font-display); letter-spacing: -0.03em; color: var(--brand-ink); }
+[data-faq="numbered"] .tone-paper .faq summary::before { color: var(--brand-ink-paper); }
+[data-faq="numbered"] .faq summary .icon { margin-top: 2px; background: transparent; border: 1.5px solid var(--line-strong); color: var(--ink); }
+[data-faq="numbered"] .faq details[open] summary .icon { background: var(--ink); border-color: var(--ink); color: #fff; }
+[data-faq="numbered"] .faq .answer { padding: 0 8px 22px calc(var(--num-w) + 16px); }
+@media (max-width: 860px) {
+  [data-faq="numbered"] .faq { --num-w: 2.6rem; grid-template-columns: minmax(0, 1fr); }
+  [data-faq="numbered"] .faq summary::before { font-size: 1.7rem; }
+}
+
+/* ===== center: one narrow centred column, heading centred above, thin dividers ===== */
+[data-faq="center"] .faq-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 780px; margin-inline: auto; }
+[data-faq="center"] .faq-wrap .section-head { position: static; margin-inline: auto; text-align: center; }
+[data-faq="center"] .faq-wrap .section-head .lead { margin-inline: auto; }
+[data-faq="center"] .faq-wrap .section-head::after { content: ""; display: block; width: 64px; height: 4px; margin: 22px auto 0; border-radius: 2px; background: var(--stripe); }
+[data-faq="center"] .faq { border-top: 1px solid var(--line); }
+[data-faq="center"] .faq details { border-bottom: 1px solid var(--line); }
+[data-faq="center"] .faq summary { align-items: center; padding: 20px 2px; font-weight: 650; font-size: 1.06rem; }
+[data-faq="center"] .faq summary .icon { width: 28px; height: 28px; padding: 5px; background: transparent; border: 1px solid var(--line-strong); color: var(--brand-ink); }
+[data-faq="center"] .tone-paper .faq summary .icon { color: var(--brand-ink-paper); }
+[data-faq="center"] .faq details[open] summary { color: var(--brand-ink); }
+[data-faq="center"] .tone-paper .faq details[open] summary { color: var(--brand-ink-paper); }
+[data-faq="center"] .faq details[open] summary .icon { border-color: var(--brand); }
+[data-faq="center"] .faq .answer { padding: 0 44px 24px 2px; }
+@media (max-width: 600px) { [data-faq="center"] .faq .answer { padding-right: 0; } }
+
+/* ===== boxed: one box holding every question, the heading in the box's header strip ===== */
+[data-faq="boxed"] .faq-wrap { display: block; max-width: 980px; margin-inline: auto; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+[data-faq="boxed"] .faq-wrap .section-head {
+  position: static; max-width: none; margin: 0; padding: clamp(22px, 3vw, 32px) clamp(20px, 4vw, 40px);
+  background: repeating-linear-gradient(135deg, transparent 0 22px, color-mix(in srgb, var(--on-brand) 7%, transparent) 22px 24px), var(--brand);
+}
+[data-faq="boxed"] .faq-wrap .section-head :is(h1, h2) { margin: 0; color: var(--on-brand); }
+[data-faq="boxed"] .faq-wrap .section-head .lead { margin-top: 10px; color: var(--on-brand); }
+[data-faq="boxed"] .faq-wrap .eyebrow { color: var(--on-brand); border-bottom-color: var(--on-brand); }
+[data-faq="boxed"] .faq-wrap .eyebrow::before { background: var(--on-brand); box-shadow: none; }
+[data-faq="boxed"] .faq { border-top: 0; padding: 6px clamp(20px, 4vw, 40px) 10px; }
+[data-faq="boxed"] .faq details { border-bottom: 1px solid var(--line); }
+[data-faq="boxed"] .faq details:last-child { border-bottom: 0; }
+[data-faq="boxed"] .faq details[open] summary .icon { background: var(--brand); color: var(--on-brand); }

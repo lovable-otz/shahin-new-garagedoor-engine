@@ -1,0 +1,13 @@
+# Generated output — sites are rebuilt from the engine, never committed
+dist/
+# Resized-photo cache and variant previews
+.cache/
+node_modules/
+
+# Local / personal files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
