@@ -71,7 +71,10 @@ gives a real one.
   schema and sitemap all read the page list.
 - **New design only.** Do not copy design, CSS or components from the old
   engine (`../garagedoor-engine`); its *data* is fine to read.
-- Nothing here pushes or deploys.
+- Git: only the engine is tracked (never `dist/` or `.cache/`), in the
+  private repo `github.com/lovable-otz/shahin-new-garagedoor-engine`
+  (remote `origin` over SSH, branch `main`, first release tag `v0.1.0`).
+  Commit and push only when the user asks; nothing here deploys.
 
 ## Layout
 

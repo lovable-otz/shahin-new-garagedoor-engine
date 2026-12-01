@@ -34,7 +34,7 @@ the gaps the real data exposed (section 6).
   on 8140, variant-N on 8140 + N, built into `.cache/previews/`.
 
 **Left / open:**
-- Nothing is committed (the repo has no commits yet) and nothing is pushed.
+- The engine is in git: private repo `lovable-otz/shahin-new-garagedoor-engine`, branch `main`, tag `v0.1.0` (generated sites are not tracked).
 - 2 QA warnings: duplicate titles from the content (`/` = `/garage-door-repair/`,
   `/hiram/` = `/hiram/garage-door-repair/`). Fix with `config/overrides.json`
   if wanted.
