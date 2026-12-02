@@ -474,6 +474,8 @@
 [data-work="rows"] .about-work .tile-top { grid-row: span 3; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; margin: 0; }
 [data-work="rows"] .about-work .tile-num { order: -1; font: 800 2.6rem/1 var(--font-display); letter-spacing: -0.03em; color: var(--brand-ink); }
 [data-work="rows"] .about-work .tile-more { margin-top: 4px; }
+/* One tile per row: never stretched, so no text fill. */
+[data-work="rows"] .about-work .tile-fill { display: none; }
 @media (max-width: 980px) {
   :is([data-work="banner"], [data-work="split"]) .about-work .work-grid, :is([data-work="banner"], [data-work="split"]) .about-work .work-grid:is(.n-1, .n-2, .n-3, .n-4, .n-5) { grid-template-columns: minmax(0, 1fr); }
   :is([data-work="banner"], [data-work="split"]) .about-work .work-grid .tile { grid-column: auto !important; grid-row: auto; }

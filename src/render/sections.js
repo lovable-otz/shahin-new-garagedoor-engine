@@ -565,9 +565,14 @@ export function readerPanel(site, label, id) {
 function readTile(sec, i, style, { media = '', max = 260 } = {}) {
   const { intro, rest } = splitIntro(sec.body, max);
   const more = rest ? `<details class="tile-more"><summary><span class="more-open">Read more</span><span class="more-close">Show less</span>${icon('arrow')}</summary><div class="tile-rest">${markdown(rest)}</div></details>` : '';
+  // The text that follows, shown in any empty space above "Read more" when the
+  // tile is stretched to its row, fading out (user decision 2026-12-02: no
+  // blank space). Plain text, no links; the full text stays behind "Read more".
+  const flat = rest.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*(?:[-*+]|\d+[.)]|#+|\|)\s*/gm, '').replace(/\s*\n+\s*/g, ' ').trim();
+  const fill = flat ? `<div class="tile-fill" aria-hidden="true"><p>${inline(excerpt(flat, 1200))}</p></div>` : '';
   return `<article class="tile tile-${style}">${media}<div class="tile-body">
     <div class="tile-top">${icon(tileIcon(sec.h2), 'tile-icon')}<span class="tile-num">${String(i + 1).padStart(2, '0')}</span></div>
-    ${C(`<h3>${e(sec.h2)}</h3><p>${inline(intro)}</p>${more}`)}
+    ${C(`<h3>${e(sec.h2)}</h3><p>${inline(intro)}</p>${fill}${more}`)}
   </div></article>`;
 }
 

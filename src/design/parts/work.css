@@ -163,6 +163,8 @@
 [data-work="timeline"] .about-work .tile:not(.tile-feature) h3 { grid-column: 1; grid-row: 2 / span 2; }
 [data-work="timeline"] .about-work .tile:not(.tile-feature) .tile-body > p { grid-column: 2; grid-row: 1 / span 2; }
 [data-work="timeline"] .about-work .tile:not(.tile-feature) .tile-more { grid-column: 2; grid-row: 3; margin-top: 0; padding-top: 0; }
+/* One entry per row: never stretched, so no text fill. */
+[data-work="timeline"] .about-work .tile:not(.tile-feature) .tile-fill { display: none; }
 @media (max-width: 860px) {
   [data-work="timeline"] .about-work .tile-feature { display: flex; }
   [data-work="timeline"] .about-work .tile-feature .tile-photo { aspect-ratio: 16 / 9; min-height: 0; border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; }

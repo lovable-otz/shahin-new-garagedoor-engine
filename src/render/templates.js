@@ -29,8 +29,15 @@ const { C } = S;
 // Sections with no data (brands, reviews, …) drop out and the rest close up.
 export const HOME_ORDER = ['services', 'how', 'about', 'stats', 'expect', 'gallery', 'areas', 'work', 'blog', 'reviews', 'brands', 'faq'];
 
-function home(site, page, ctx) {
-  const units = {
+// "Who we are" is reused on inner pages (right above "What to expect") ONLY
+// when the home page shows it (user decision 2026-12-02): same function, same
+// data, and only while the home order has it. A site whose home page has no
+// "Who we are" (no About data) gets it nowhere; the QA gate checks this.
+const whoSection = (site) => (HOME_ORDER.includes('about') ? S.aboutHighlights(site) : '');
+
+// The home page's sections, by HOME_ORDER name (also used by /about/).
+function homeUnits(site, page, ctx) {
+  return {
     services: () => [S.servicesGrid(site, {
       eyebrow: 'Our services',
       title: `Garage door services in ${site.business.city}`,
@@ -49,10 +56,33 @@ function home(site, page, ctx) {
     brands: () => [S.brandsBar(site)],
     faq: () => [S.faq(page.faq, { title: `Garage door questions from ${site.business.city}` })],
   };
+}
+
+function home(site, page, ctx) {
+  const units = homeUnits(site, page, ctx);
   return [
     S.homeHero(site, page, ctx),
     S.trustBar(site),
     S.compose(HOME_ORDER.flatMap((u) => units[u]())),
+    S.closingCta(site),
+  ].join('\n');
+}
+
+// /about/ (user decision 2026-12-02): page header, trust bar, the About text
+// (numbered blocks + "At a glance"), then the HOME page's sections in the home
+// order (the page's own FAQ in the FAQ slot). Left out because they would
+// repeat text: "Who we are" (an excerpt of this page, linking to itself) and
+// "About our work" (it shows the page's own sections as tiles).
+const ABOUT_SKIP = new Set(['about', 'work']);
+function aboutPage(site, page, ctx) {
+  const units = homeUnits(site, page, ctx);
+  return [
+    S.pageHero(site, page, ctx, { media: ctx.img.cta(), eyebrow: `About ${site.business.name}` }),
+    S.trustBar(site),
+    S.compose([
+      wrapC(S.aboutStory(site, page)),
+      ...HOME_ORDER.filter((u) => !ABOUT_SKIP.has(u)).flatMap((u) => units[u]()),
+    ], 'paper'),
     S.closingCta(site),
   ].join('\n');
 }
@@ -95,6 +125,9 @@ function content(site, page, ctx) {
       // (user decision 2026-12-01); other content pages keep text + sidebar.
       wrapC(page.kind === 'about' ? S.aboutStory(site, page) : S.mainText(site, page)),
       how ? S.howItWorks() : '',
+      // "Who we are" right above "What to expect" wherever it is reused (user
+      // decision 2026-12-02) — not on /about/ itself, which it would repeat.
+      exp && page.kind !== 'about' ? whoSection(site) : '',
       exp ? S.whatToExpect() : '',
       stats ? S.stats(site) : '',
       gal ? S.gallery(site, ctx) : '',
@@ -134,6 +167,7 @@ function postPage(site, page, ctx) {
       S.postBody(site, page),
       S.fromBlog(site, ctx, { exclude: page.url, like: page.guide.slug, eyebrow: 'Keep reading', title: `More guides for ${site.business.city} homes` }),
       S.howItWorks(),
+      whoSection(site),
       S.whatToExpect(),
       S.servicesGrid(site),
       wrapC(S.faq(page.faq, { title: 'Questions about this' })),
@@ -158,7 +192,8 @@ function cityHub(site, page, ctx) {
     S.compose([
       S.servicesGrid(site, { eyebrow: 'Services', title: `Garage door services in ${b.city}` }),
       coverage,
-      S.howItWorks(), S.whatToExpect(), S.stats(site), S.reviews(site),
+      // "Who we are" right above "What to expect" (user decision 2026-12-02).
+      S.howItWorks(), whoSection(site), S.whatToExpect(), S.stats(site), S.reviews(site),
     ]),
     S.closingCta(site),
   ].join('\n');
@@ -185,7 +220,7 @@ function serviceAreasPage(site, page, ctx) {
     S.compose([
       S.areaCards(site),
       wrapC(S.areaStory(site, joined)),
-      S.whatToExpect(), S.reviews(site), wrapC(S.faq(site.homeFaq)),
+      whoSection(site), S.whatToExpect(), S.reviews(site), wrapC(S.faq(site.homeFaq)),
     ]),
     S.closingCta(site),
   ].join('\n');
@@ -303,7 +338,7 @@ function quote(site, page, ctx) {
     intro,
     S.compose([wrapC(text)], 'white'),
     S.trustBar(site),
-    S.compose([S.whatToExpect(), S.servicesGrid(site), S.reviews(site), wrapC(S.faq(site.homeFaq))]),
+    S.compose([whoSection(site), S.whatToExpect(), S.servicesGrid(site), S.reviews(site), wrapC(S.faq(site.homeFaq))]),
     S.closingCta(site),
   ].join('\n');
 }
@@ -425,7 +460,7 @@ function reviewsPage(site, page, ctx) {
 }
 
 export const TEMPLATES = {
-  home, about: content, service: content, suburb: content, subsvc: content, post: postPage,
+  home, about: aboutPage, service: content, suburb: content, subsvc: content, post: postPage,
   financing: content, 'maintenance-plans': content,
   'city-hub': cityHub, 'service-areas': serviceAreasPage, contact, quote, 'garage-doors': garageDoors,
   blog, faq: faqPageTpl, legal, reviews: reviewsPage,

@@ -100,3 +100,10 @@ export function checkSite(site, sitemap, report) {
   for (const [title, urls2] of byTitle) if (urls2.length > 1) report.qa.warnings.push({ url: urls2.join(' + '), check: 'duplicate-title', detail: `"${title}" (content gives these pages the same title; add an override)` });
   report.qa.passed = report.qa.failures.length === 0;
 }
+
+// "Who we are" on an inner page only when the home page has it too (user
+// decision 2026-12-02). pagesWithWho: the pages whose HTML has the section.
+export function checkWho(pagesWithWho, report) {
+  if (!pagesWithWho.length || pagesWithWho.some((p) => p.kind === 'home')) return;
+  for (const p of pagesWithWho) report.qa.failures.push({ url: p.url, check: 'who-not-on-home', detail: '"Who we are" is on this page but not on the home page' });
+}

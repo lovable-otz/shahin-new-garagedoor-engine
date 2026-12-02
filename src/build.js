@@ -16,7 +16,7 @@ import { documentHtml } from './render/layout.js';
 import { TEMPLATES, notFound } from './render/templates.js';
 import { schemaFor } from './render/schema.js';
 import { sitemapXml, robotsTxt, llmsTxt } from './seo/files.js';
-import { checkPage, checkSite } from './qa/checks.js';
+import { checkPage, checkSite, checkWho } from './qa/checks.js';
 import { readLock, writeLock, lockedError, engineVersion } from './lock.js';
 
 const DESIGN = path.join(path.dirname(fileURLToPath(import.meta.url)), 'design');
@@ -122,6 +122,7 @@ export function buildOne({ domain, contentDir, outRoot = PATHS.dist, quiet = fal
 
   // Render every page.
   const written = [];
+  const withWho = [];
   for (const page of site.pages) {
     const tpl = TEMPLATES[page.kind];
     if (!tpl) throw new Error(`no template for page kind "${page.kind}"`);
@@ -129,6 +130,7 @@ export function buildOne({ domain, contentDir, outRoot = PATHS.dist, quiet = fal
     const preload = page.kind === 'home' ? img.hero() : null;
     const html = documentHtml({ site, page, ctx, body, schema: schemaFor(site, page, ctx), preload });
     checkPage(site, page, html, assetCheck, report);
+    if (html.includes('data-s="aboutHighlights"')) withWho.push(page);
     const file = path.join(outDir, page.url, 'index.html');
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, html.replace(/<!--\/?c-->/g, ''));
@@ -151,6 +153,7 @@ export function buildOne({ domain, contentDir, outRoot = PATHS.dist, quiet = fal
   const imgStats = assets.write();
 
   checkSite(site, sitemap, report);
+  checkWho(withWho, report);
   report.counts['image files'] = imgStats.files;
   report.counts['build time'] = `${((Date.now() - t0) / 1000).toFixed(1)} s`;
 

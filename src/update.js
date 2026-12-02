@@ -85,6 +85,59 @@ export function blocks(html) {
   });
 }
 
+// Old page blocks ↔ fresh page blocks. Every block that is not being updated
+// must match its old self exactly (same tag + class); a named section being
+// updated may differ in its tone class, or be new (added after the block
+// before it). Anything else → null (the page is left as it was).
+const baseSig = (b) => b.sig.replace(/(^|\s)tone-\S+/g, '');
+export function alignBlocks(ob, nb, isTarget) {
+  if (ob.length === nb.length && ob.every((b, i) => isTarget(nb[i]) || b.sig === nb[i].sig)) return nb.map((_, i) => ({ o: i, n: i }));
+  const steps = [];
+  let i = 0;
+  for (let j = 0; j < nb.length; j++) {
+    const o = ob[i];
+    const n = nb[j];
+    if (o && (o.sig === n.sig || (isTarget(n) && baseSig(o) === baseSig(n)))) { steps.push({ o: i++, n: j }); continue; }
+    if (isTarget(n) && n.name && j > 0 && i > 0) { steps.push({ o: null, n: j, after: i - 1 }); continue; }
+    return null;
+  }
+  return i === ob.length ? steps : null;
+}
+
+// Whole-page mode (--page with no --section): the blocks that stay (header,
+// footer, phone bar, scripts) must match one for one; each run of sections
+// between them is replaced by the fresh run as a whole, so the page's sections
+// may be added, removed or reordered. A run that differs only by data-s names
+// is kept as it is. null → the page is left as it was.
+export function swapRuns(oldHtml, newHtml, ob, nb, isTarget) {
+  const fixedO = ob.filter((b) => !isTarget(b));
+  const fixedN = nb.filter((b) => !isTarget(b));
+  if (fixedO.length !== fixedN.length || fixedO.some((b, i) => b.sig !== fixedN[i].sig)) return null;
+  const gaps = (list) => { const g = [[]]; for (const b of list) { if (isTarget(b)) g[g.length - 1].push(b); else g.push([]); } return g; };
+  const go = gaps(ob);
+  const gn = gaps(nb);
+  let html = oldHtml;
+  let rest = oldHtml;
+  const oldPieces = [];
+  const newPieces = [];
+  const names = [];
+  for (let k = go.length - 1; k >= 0; k--) { // back to front: earlier offsets stay valid
+    const a = go[k];
+    const b = gn[k];
+    if (!a.length && !b.length) continue;
+    if (!a.length || !b.length) return null; // a run that appears or vanishes has nothing to anchor to
+    const oPiece = oldHtml.slice(a[0].start, a[a.length - 1].end);
+    const nPiece = newHtml.slice(b[0].start, b[b.length - 1].end);
+    oldPieces.push(oPiece);
+    newPieces.push(nPiece);
+    rest = rest.slice(0, a[0].start) + rest.slice(a[a.length - 1].end);
+    if (oPiece.replace(DS, '') === nPiece.replace(DS, '')) continue;
+    html = html.slice(0, a[0].start) + nPiece + html.slice(a[a.length - 1].end);
+    names.push(...b.map((x) => x.name || x.tag));
+  }
+  return { html, rest, oldPieces, newPieces, names };
+}
+
 // Classes (.x) and ids (#x) used in an HTML fragment.
 function htmlTokens(html, set = new Set()) {
   for (const m of html.matchAll(/\sclass="([^"]*)"/g)) for (const c of m[1].split(/\s+/)) if (c) set.add(`.${c}`);
@@ -270,26 +323,51 @@ export function updateOne({ domain, outRoot, sections = [], pages = [], dryRun =
       const newHtml = fs.readFileSync(path.join(freshDir, f), 'utf8');
       const ob = blocks(oldHtml);
       const nb = blocks(newHtml);
-      const sameShape = ob.length === nb.length && ob.every((b, i) => isTarget(nb[i]) || b.sig === nb[i].sig);
-      if (!sameShape) {
-        if (nb.some(isTarget)) problems.push(`${f}: the page's sections changed order or number in the engine, so it was left as it was`);
+      if (wholePage) { // --page only: the page's sections may be added, removed or reordered
+        const r = swapRuns(oldHtml, newHtml, ob, nb, isTarget);
+        if (!r) { problems.push(`${f}: the page's header, footer or scripts differ in the engine, so it was left as it was`); htmlTokens(oldHtml, outsideTokens); continue; }
+        for (const piece of [...r.oldPieces, ...r.newPieces]) htmlTokens(piece, insideTokens);
+        htmlTokens(r.rest, outsideTokens);
+        if (r.html !== oldHtml) {
+          out.set(f, r.html);
+          changedPages.add(f);
+          for (const n of r.names) counts[n] = (counts[n] || 0) + 1;
+          for (const p of r.newPieces) for (const m of p.matchAll(/\/(assets\/[^"'\s,)]+)/g)) assetsNeeded.add(m[1]);
+        }
+        continue;
+      }
+      const steps = alignBlocks(ob, nb, isTarget);
+      if (!steps) {
+        if (nb.some(isTarget)) problems.push(`${f}: the page's sections changed order or number outside the named sections, so it was left as it was`);
         htmlTokens(oldHtml, outsideTokens);
         continue;
       }
       let html = oldHtml;
       // outside-of-target tokens: whatever stays as it is
       let rest = oldHtml;
-      for (let i = ob.length - 1; i >= 0; i--) {
-        if (!isTarget(nb[i])) continue;
-        const piece = newHtml.slice(nb[i].start, nb[i].end);
-        htmlTokens(piece, insideTokens);
-        htmlTokens(oldHtml.slice(ob[i].start, ob[i].end), insideTokens);
-        rest = rest.slice(0, ob[i].start) + rest.slice(ob[i].end);
-        // A block that differs only by its data-s name (sites built before names existed) is left as it is.
-        if (piece.replace(DS, '') !== oldHtml.slice(ob[i].start, ob[i].end).replace(DS, '')) {
-          html = html.slice(0, ob[i].start) + piece + html.slice(ob[i].end); // back to front: earlier offsets stay valid
+      for (let k = steps.length - 1; k >= 0; k--) { // back to front: earlier offsets stay valid
+        const { o, n } = steps[k];
+        if (!isTarget(nb[n])) continue;
+        const name = nb[n].name || `#${n}`;
+        if (o === null) { // a named section the engine now adds: inserted after the block before it
+          const piece = newHtml.slice(nb[n - 1].end, nb[n].end); // with the gap before it
+          htmlTokens(piece, insideTokens);
+          const at = ob[steps[k].after].end;
+          html = html.slice(0, at) + piece + html.slice(at);
           changedPages.add(f);
-          counts[nb[i].name || `#${i}`] = (counts[nb[i].name || `#${i}`] || 0) + 1;
+          counts[`${name} (added)`] = (counts[`${name} (added)`] || 0) + 1;
+          for (const m of piece.matchAll(/\/(assets\/[^"'\s,)]+)/g)) assetsNeeded.add(m[1]);
+          continue;
+        }
+        const piece = newHtml.slice(nb[n].start, nb[n].end);
+        htmlTokens(piece, insideTokens);
+        htmlTokens(oldHtml.slice(ob[o].start, ob[o].end), insideTokens);
+        rest = rest.slice(0, ob[o].start) + rest.slice(ob[o].end);
+        // A block that differs only by its data-s name (sites built before names existed) is left as it is.
+        if (piece.replace(DS, '') !== oldHtml.slice(ob[o].start, ob[o].end).replace(DS, '')) {
+          html = html.slice(0, ob[o].start) + piece + html.slice(ob[o].end);
+          changedPages.add(f);
+          counts[name] = (counts[name] || 0) + 1;
           for (const m of piece.matchAll(/\/(assets\/[^"'\s,)]+)/g)) assetsNeeded.add(m[1]);
         }
       }

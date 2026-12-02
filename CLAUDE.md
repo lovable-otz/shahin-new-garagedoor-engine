@@ -71,7 +71,11 @@ gives a real one.
   (`src/update.js`): the site is built afresh in a temp folder, then only
   the named sections are swapped in (blocks found by `data-s="<section
   function>"`, or by position for sites built before the names existed;
-  aliases like hero, faq, svc, steps, expect, closing, header, footer). CSS
+  aliases like hero, faq, svc, steps, expect, closing, header, footer). A named
+  section the engine newly adds to a page is inserted in its place; the
+  sections after it may need naming too when their paper/white tone flips.
+  `--page /url/` with no `--section` swaps all of that page's sections between
+  the header and footer (they may be added, removed or reordered). CSS
   rules are applied only when every selector has a class/id that appears
   nowhere but in those sections; any other engine change (global CSS,
   site.js, head, other sections) is listed as "not applied". The stylesheet
@@ -209,7 +213,10 @@ decision 2026-11-30): left = H1, points, "What happens next" timeline, dark
 call card (only with a real phone); right = the form in a card with a
 header and a loading line; on phones the form moves up under the points.
 The quote file's sections render as info tiles too. "Read more" tiles anywhere
-use one reading panel per section (`readerPanel` + `site.js`).
+use one reading panel per section (`readerPanel` + `site.js`). A tile stretched to its
+row fills the space above "Read more" with the text that follows, fading out
+(`.tile-fill`, user decision 2026-12-02: no blank space); it never makes a tile
+taller, and is off in the one-per-row "rows" and "timeline" designs.
 
 In-text internal links (user decision 2026-11-30): every content page
 except legal gets contextual links from natural anchor phrases (`ANCHORS`
@@ -244,19 +251,28 @@ same ranking; guide pages' "Keep reading" is ordered by shared services
 About / FAQ / legal / 404 (2026-12-01): `/about/` text = numbered story
 blocks beside an "At a glance" panel of real facts + links (`aboutStory`;
 long single paragraphs are split at sentence ends into a lead + short
-paragraphs, text unchanged). `/faq/` = page header with real counts → the
+paragraphs, text unchanged), then (user decision 2026-12-02, `aboutPage`) the
+HOME page's sections in the home order — the page's own FAQ in the FAQ slot;
+not "Who we are" or "About our work", which would repeat text. `/faq/` = page header with real counts → the
 questions in the site's FAQ design → the file's text as Read-more tiles →
 services → closing CTA. Legal pages (`legalDoc`) = header (section count,
 reading time, the file's `last_updated`), sticky "On this page" list,
 numbered sections, Contact as an address card, links to the other policies;
 no marketing sections (spec §6.10). 404 = door illustration + real links.
 Service, suburb and suburb × service text (2026-12-01, `mainText`): the
-guide-page layout — sticky "On this page" list + quote card beside numbered
-sections that each open with a lead line (long single paragraphs split at
+guide-page layout — sticky "On this page" list + quote card (on the RIGHT on
+desktop, every variant, guide pages too — user decision 2026-12-02; phone order
+unchanged) beside numbered sections that each open with a lead line (long single paragraphs split at
 sentence ends; lists/tables untouched), then "Other services / More in
 <Suburb>", "Guides", "Nearby areas" link cards (`sideLinks`). On ≤980px the
 quote card moves below the text. The city hub header shows fact chips
 (service count, community count, home base).
+"Who we are" sits right above "What to expect" on every page that reuses it
+(city hub, service, suburb, suburb × service, guide, service areas, quote;
+user decision 2026-12-02) — only when the site's home page has it: no About
+data → no "Who we are" anywhere (`whoSection` in templates.js; QA check
+`who-not-on-home`). Not on /about/ (it would repeat that page); the home page
+keeps its fixed order.
 Variant review (Task 3, 2026-12-01): `node scripts/audit.mjs --ports
 8141-8150 --widths 375,1280` checks 15 page types per variant in headless
 Chrome for sideways scroll, text contrast against what is really painted
@@ -273,6 +289,11 @@ both checked by eye and fine.
 Dev tools: `scripts/shot.mjs` (headless-Chrome section screenshots +
 overflow check), `scripts/serve-variants.mjs` (variant previews from
 `.cache/previews/variant-N`, port 8140 + N; launch config `variant-previews`).
+
+Side panels go on the RIGHT on desktop on every variant (user decision
+2026-12-02): the "On this page" + quote panel (`post-aside`), the "At a glance"
+/ service-areas panel (`story-aside`) and the legal "On this page" list
+(`legal-aside`). Each stays first in the HTML, so on phones it still leads.
 
 Header brand (user decision 2026-11-30): logo + business name only (no
 "City, ST" line) on tablet and desktop (≥600px); phones show the logo only.

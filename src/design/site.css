@@ -359,8 +359,14 @@ ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
 .area-link { margin-top: auto; padding-top: 6px; font-size: 0.95rem; }
 
 /* ---------- Area story (/service-areas/) ---------- */
-.story-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+/* Side panel first in the HTML (leads on phones), on the RIGHT on desktop
+   (/about/ "At a glance" and /service-areas/; user decision 2026-12-02). */
+.story-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: clamp(32px, 6vw, 80px); align-items: start; }
 .story-aside { position: sticky; top: calc(var(--header-h) + 28px); }
+@media (min-width: 981px) {
+  .story-aside { grid-column: 2; grid-row: 1; }
+  .story-main { grid-column: 1; grid-row: 1; }
+}
 .story-aside h2 { margin-bottom: 20px; }
 .story-photo { position: relative; isolation: isolate; margin-bottom: 20px; }
 .story-photo::before { content: ""; position: absolute; inset: 14px -12px -12px 14px; z-index: -1; border-radius: var(--radius); background: var(--frame); opacity: 0.22; }
@@ -467,9 +473,14 @@ ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
 .post-cover { margin: 0; position: relative; }
 .post-cover img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-lg); }
 .post-cover::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -8px; height: 8px; border-radius: 0 0 8px 8px; background: var(--stripe); opacity: 0.8; }
-/* Article + sticky contents. */
-.post-grid { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+/* Article + sticky contents. The panel is first in the HTML (so it leads on
+   phones) but sits on the RIGHT on desktop (user decision 2026-12-02). */
+.post-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: clamp(32px, 5vw, 72px); align-items: start; }
 .post-aside { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 16px; }
+@media (min-width: 981px) {
+  .post-aside { grid-column: 2; grid-row: 1; }
+  .post-main { grid-column: 1; grid-row: 1; }
+}
 .toc { padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .toc-title, .explore-title { margin: 0 0 12px; font: 750 0.78rem/1.2 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; display: grid; gap: 2px; }
@@ -588,6 +599,13 @@ ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
 .tile-rest { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 0.98rem; }
 .tile-rest p { margin-bottom: 0.8em; }
 .tile-rest p:last-child { margin-bottom: 0; }
+/* A tile stretched to its row shows the text that follows in the space above
+   "Read more", fading out, instead of a blank gap (user decision 2026-12-02).
+   It never makes a tile taller: contain: size + flex-basis 0 (no height of its
+   own), and its -10px cancels the tile-body gap. Hidden while the tile is open. */
+.tile-fill { flex: 1 1 0; min-height: 0; margin-top: -10px; overflow: hidden; contain: size; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3.4em), transparent calc(100% - 0.4em)); mask-image: linear-gradient(to bottom, #000 calc(100% - 3.4em), transparent calc(100% - 0.4em)); }
+.tile .tile-fill p { margin: 10px 0 0; }
+.tile-body:has(> .tile-more[open]) > .tile-fill { display: none; }
 /* Feature: photo on top, the widest tile. */
 .tile-feature .tile-photo { position: relative; aspect-ratio: 16 / 9; background: var(--night-2); overflow: hidden; }
 .tile-feature .tile-photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -839,8 +857,14 @@ a.contact-number:hover { color: var(--brand-on-night); }
 .legal-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 0.92rem; font-weight: 600; color: var(--ink-2); }
 .legal-chips .icon { width: 16px; height: 16px; color: var(--brand-ink); }
 .legal-body { background: var(--surface); padding-block: clamp(36px, 5vw, 64px) clamp(56px, 7vw, 96px); }
-.legal-grid { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+/* "On this page" first in the HTML (leads on phones), on the RIGHT on desktop
+   (user decision 2026-12-02). */
+.legal-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .legal-aside { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 18px; }
+@media (min-width: 861px) {
+  .legal-aside { grid-column: 2; grid-row: 1; }
+  .legal-doc { grid-column: 1; grid-row: 1; }
+}
 .legal-aside-title { margin: 0 0 10px; font: 750 0.75rem/1.2 var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .legal-toc { padding: 20px; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); }
 .legal-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
