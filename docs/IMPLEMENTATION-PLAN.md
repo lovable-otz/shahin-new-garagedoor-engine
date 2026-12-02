@@ -11,6 +11,15 @@ The spec is the contract. This plan only adds what the spec leaves open:
 where the inputs come from, how the code is laid out, the build order, and
 the gaps the real data exposed (section 6).
 
+## Status (2026-12-02)
+
+- Built sites are locked (user decision): `src/lock.js` (lock file + file
+  hashes, `lock` command), `build` refuses a locked site (`--rebuild` only on
+  request), batch reports LOCKED instead of rebuilding. `src/update.js` +
+  `update` command change one section (or page) of a locked site and nothing
+  else; sections carry `data-s` names. Tests: `test/lock.test.js`. Acworth
+  (`dist/`) and the 10 variant previews were locked as built (no rebuild).
+
 ## Status (2026-12-01)
 
 **Changed today** (Acworth only; details in `CLAUDE.md` → Design):

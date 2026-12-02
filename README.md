@@ -46,11 +46,23 @@ node src/cli.js batch todays-sites.txt                         # many sites, 4 a
 node src/cli.js batch a.com b.com --dry-run                    # list what would be built
 node src/cli.js list                                           # content folders + which are built
 node src/cli.js inspect acworthgaragedoorpros.com              # business record + content summary
+node src/cli.js update acworthgaragedoorpros.com --section faq --dry-run   # change one section of a locked site
+node src/cli.js build acworthgaragedoorpros.com --rebuild      # full rebuild of a locked site (only on purpose)
 npm test                                                       # unit tests + the Acworth golden build
 ```
 
 A build writes `dist/<domain>/` (clean URLs) and a report in
 `dist/_reports/<domain>.md|json`. A QA failure makes the build exit non-zero.
+
+**Built sites are locked.** A clean build writes `dist/_locks/<domain>.json`
+(theme + a hash of every file). After that `build` refuses the site and
+`batch` skips it. To change part of a built site, use `update` with the
+section name(s), optionally limited to pages with `--page`: the engine
+builds the site again in a temp folder and copies in only those sections,
+plus the CSS rules that can only affect them. Every other page, section,
+rule and file stays exactly as it was; anything else the engine would
+change is listed as "not applied". `node src/cli.js lock <domain>` locks a
+site that was built before locking existed.
 
 ## Variants
 
@@ -62,7 +74,7 @@ variant (`DESIGNS` in `src/design/theme.js`). Picked by `--theme`, else by
 Local previews of one site in all 10 variants:
 
 ```bash
-for n in 1 2 3 4 5 6 7 8 9 10; do node src/cli.js build acworthgaragedoorpros.com --theme variant-$n --out .cache/previews/variant-$n; done
+for n in 1 2 3 4 5 6 7 8 9 10; do node src/cli.js build acworthgaragedoorpros.com --theme variant-$n --out .cache/previews/variant-$n; done   # first time only (then locked)
 node scripts/serve-variants.mjs        # list on http://localhost:8140, variant-N on 8140 + N
 node scripts/audit.mjs --ports 8141-8150   # sideways scroll, contrast, overlaps, broken images
 ```

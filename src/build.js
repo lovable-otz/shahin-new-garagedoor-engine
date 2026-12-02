@@ -17,6 +17,7 @@ import { TEMPLATES, notFound } from './render/templates.js';
 import { schemaFor } from './render/schema.js';
 import { sitemapXml, robotsTxt, llmsTxt } from './seo/files.js';
 import { checkPage, checkSite } from './qa/checks.js';
+import { readLock, writeLock, lockedError, engineVersion } from './lock.js';
 
 const DESIGN = path.join(path.dirname(fileURLToPath(import.meta.url)), 'design');
 const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
@@ -32,12 +33,15 @@ function contentHints(dir) {
   return { name: brand && brand !== home?.json.title ? brand : '', city: m?.[1] || '', state: m?.[2] || '' };
 }
 
-export function buildOne({ domain, contentDir, outRoot = PATHS.dist, quiet = false, images: withImages = true, theme: themeWanted = null } = {}) {
+export function buildOne({ domain, contentDir, outRoot = PATHS.dist, quiet = false, images: withImages = true, theme: themeWanted = null, rebuild = false } = {}) {
   const t0 = Date.now();
   let dir = contentDir ? path.resolve(contentDir) : null;
   if (!domain && dir) domain = path.basename(dir);
   domain = String(domain || '').toLowerCase();
   if (!domain) throw new Error('a domain or a content folder is required');
+  // A built site is locked: never overwritten unless a full rebuild is asked for.
+  const lock = readLock(outRoot, domain);
+  if (lock && !rebuild) throw lockedError(domain, lock, outRoot === PATHS.dist ? null : outRoot);
 
   let business;
   try { business = loadBusiness(domain); } catch (err) {
@@ -157,10 +161,14 @@ export function buildOne({ domain, contentDir, outRoot = PATHS.dist, quiet = fal
   const { drop, edit, note, ...plainReport } = report;
   fs.writeFileSync(path.join(reportDir, `${domain}.json`), JSON.stringify(plainReport, null, 1));
 
+  // Lock the site once it builds cleanly (a failed build stays unlocked so it can be fixed and rebuilt).
+  if (report.qa.passed) writeLock(outRoot, domain, { theme, images: Boolean(lib), contentDir: contentDir ? dir : null, builtAt: new Date().toISOString(), engine: engineVersion(), rebuiltFrom: lock ? lock.builtAt : undefined, updates: [] });
+
   if (!quiet) {
     console.log(`${report.qa.passed ? 'PASS' : 'FAIL'} ${domain}: ${site.pages.length} pages, ${report.dropped.length} dropped, ${report.qa.failures.length} QA failures, ${report.qa.warnings.length} warnings, ${report.contentClaims.length} content claims, theme ${theme} ${tokens['--brand']} (${report.counts['build time']})`);
     console.log(`  site:   ${path.relative(process.cwd(), outDir) || outDir}`);
     console.log(`  report: ${path.relative(process.cwd(), path.join(reportDir, `${domain}.md`))}`);
+    if (report.qa.passed) console.log(`  locked: ${path.relative(process.cwd(), path.join(outRoot, '_locks', `${domain}.json`))} (change it later with \`update --section\`, not a rebuild)`);
     for (const f of report.qa.failures.slice(0, 15)) console.log(`  ✗ ${f.url} ${f.check}: ${f.detail}`);
   }
   return { site, report, outDir };

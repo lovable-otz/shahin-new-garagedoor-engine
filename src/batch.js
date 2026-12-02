@@ -66,14 +66,14 @@ function buildInChild({ target }, { images, out }) {
       const m = first.match(/^(PASS|FAIL) (\S+): (\d+) pages, (\d+) dropped, (\d+) QA failures/);
       resolve({
         ok: code === 0,
-        status: m ? m[1] : 'ERROR',
+        status: m ? m[1] : /is already built and locked/.test(stderr) ? 'LOCKED' : 'ERROR',
         domain: m ? m[2] : null,
         pages: m ? +m[3] : 0,
         dropped: m ? +m[4] : 0,
         qaFailures: m ? +m[5] : 0,
         seconds: (Date.now() - t0) / 1000,
         theme: (first.match(/theme ([\w-]+)/) || [])[1] || '',
-        error: m ? '' : (stderr || stdout).trim().split('\n').slice(-1)[0] || `exit ${code}`,
+        error: m ? '' : /is already built and locked/.test(stderr) ? 'already built, locked: not rebuilt' : (stderr || stdout).trim().split('\n').slice(-1)[0] || `exit ${code}`,
         log: stdout,
       });
     });
@@ -92,7 +92,7 @@ export async function runBatch(targets, { jobs = defaultJobs(), images = true, o
       const r = await buildInChild(targets[i], { images, out });
       results[i] = { ...r, label: targets[i].label, domain: r.domain || targets[i].label };
       done++;
-      const tag = r.status === 'PASS' ? 'PASS ' : r.status === 'FAIL' ? 'FAIL ' : 'ERROR';
+      const tag = r.status === 'PASS' ? 'PASS ' : r.status === 'FAIL' ? 'FAIL ' : r.status === 'LOCKED' ? 'LOCK ' : 'ERROR';
       console.log(`[${String(done).padStart(String(targets.length).length)}/${targets.length}] ${tag} ${results[i].domain}  ${r.pages ? `${r.pages} pages, ` : ''}${r.theme ? `${r.theme}, ` : ''}${r.seconds.toFixed(1)} s${r.error ? `  ${r.error}` : ''}`);
     }
   };
@@ -112,16 +112,17 @@ function writeBatchReport(results, { outRoot, seconds, jobs, images }) {
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `_batch-${stamp}.md`);
   const pass = results.filter((r) => r.status === 'PASS').length;
+  const locked = results.filter((r) => r.status === 'LOCKED').length;
   const lines = [
     `# Batch build — ${stamp}`,
     '',
-    `- Sites: ${results.length} (${pass} pass, ${results.length - pass} need attention)`,
+    `- Sites: ${results.length} (${pass} pass, ${locked} already built and locked (not rebuilt), ${results.length - pass - locked} need attention)`,
     `- Pages: ${results.reduce((a, r) => a + r.pages, 0)}`,
     `- Time: ${seconds.toFixed(1)} s with ${jobs} at a time${images ? '' : ' (no photos)'}`,
     '',
     '| Site | Result | Theme | Pages | Dropped | QA failures | Time | Report |',
     '|---|---|---|---|---|---|---|---|',
-    ...results.map((r) => `| ${r.domain} | ${r.status}${r.error ? `: ${r.error.replace(/\|/g, '/')}` : ''} | ${r.theme || '—'} | ${r.pages} | ${r.dropped} | ${r.qaFailures} | ${r.seconds.toFixed(1)} s | ${r.status === 'ERROR' ? '—' : `_reports/${r.domain}.md`} |`),
+    ...results.map((r) => `| ${r.domain} | ${r.status}${r.error ? `: ${r.error.replace(/\|/g, '/')}` : ''} | ${r.theme || '—'} | ${r.pages} | ${r.dropped} | ${r.qaFailures} | ${r.seconds.toFixed(1)} s | ${r.status === 'ERROR' || r.status === 'LOCKED' ? '—' : `_reports/${r.domain}.md`} |`),
     '',
   ];
   fs.writeFileSync(file, lines.join('\n'));

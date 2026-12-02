@@ -4,7 +4,16 @@ import { markdown } from './markdown.js';
 import { icon, doorArt } from './icons.js';
 import { callButton, quoteButton } from './layout.js';
 import { QUOTE_FORM } from '../../config/quote-form.js';
-import * as S from './sections.js';
+import * as SX from './sections.js';
+
+// Every top-level section carries data-s="<name>" (the section function's
+// name) so a locked site can be updated one section at a time (src/update.js).
+const named = (name, html) => (typeof html === 'string' && /^\s*<section\b/.test(html) && !/^\s*<section\b[^>]*\sdata-s=/.test(html)
+  ? html.replace(/<section\b/, `<section data-s="${name}"`) : html);
+const S = Object.fromEntries(Object.entries(SX).map(([k, fn]) => [k, typeof fn !== 'function' || k === 'compose' || k === 'C' ? fn : (...a) => {
+  const r = fn(...a);
+  return r && typeof r === 'object' && typeof r.html === 'function' ? { ...r, html: (t) => named(k, r.html(t)) } : named(k, r);
+}]));
 
 const { C } = S;
 
@@ -138,7 +147,7 @@ function cityHub(site, page, ctx) {
   const b = site.business;
   const coverage = site.suburbs.length
     ? S.areaCards(site, { eyebrow: 'Coverage', title: `${b.city} and the ${site.suburbs.length} nearby ${site.suburbs.length === 1 ? 'community' : 'communities'} we cover` })
-    : { tone: true, html: (tone) => `<section class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Coverage</p><h2>Serving ${e(b.city)} &amp; nearby</h2><p class="lead">We work across ${e(b.city)}, ${e(b.state)}. Ask us about your address when you call or request a quote.</p></div></div></section>` };
+    : { tone: true, html: (tone) => `<section data-s="areaCards" class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Coverage</p><h2>Serving ${e(b.city)} &amp; nearby</h2><p class="lead">We work across ${e(b.city)}, ${e(b.state)}. Ask us about your address when you call or request a quote.</p></div></div></section>` };
   return [
     S.pageHero(site, page, ctx, { media: ctx.img.cta(), eyebrow: `${b.city}, ${b.state}`, sub: page.sub, facts: [
       site.services.length ? { value: String(site.services.length), label: site.services.length === 1 ? 'garage door service' : 'garage door services' } : null,
@@ -205,7 +214,7 @@ function contact(site, page, ctx) {
     b.email ? `<li>${icon('mail')}<div><small>Email</small><a class="value" href="mailto:${e(b.email)}">${e(b.email)}</a></div></li>` : '',
     b.hours ? `<li>${icon('clock')}<div><small>Hours</small><span class="value">${e(b.hours)}</span></div></li>` : '',
   ].join('');
-  const details = `<section class="section tone-paper contact-top"><div class="wrap">
+  const details = `<section data-s="contactTop" class="section tone-paper contact-top"><div class="wrap">
   ${S.breadcrumbs(page)}
   <div class="contact-grid">
     <div class="contact-intro">
@@ -221,8 +230,8 @@ function contact(site, page, ctx) {
   </div>
 </div></section>`;
   const hasReach = (page.sections || []).some((s) => /how to reach/i.test(s.h2));
-  const reach = hasReach ? '' : { tone: true, html: (tone) => `<section class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">How to reach us</p><h2>Three steps to a booked visit</h2></div><ol class="reach-steps">${REACH.map(([t, d]) => `<li><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ol></div></section>` };
-  const urgent = { tone: true, html: (tone) => `<section class="section tone-${tone}"><div class="wrap"><div class="urgent">${icon('bolt')}<div><h2>Door stuck open or won't close?</h2><p>Keep clear of the door and don't force it. ${b.phone ? 'Call us and describe what you see.' : 'Send us the details and we will get back to you.'}</p></div><div class="btn-row">${callButton(site)}${quoteButton(site, b.phone ? 'btn btn-outline' : 'btn btn-primary')}</div></div></div></section>` };
+  const reach = hasReach ? '' : { tone: true, html: (tone) => `<section data-s="reach" class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">How to reach us</p><h2>Three steps to a booked visit</h2></div><ol class="reach-steps">${REACH.map(([t, d]) => `<li><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ol></div></section>` };
+  const urgent = { tone: true, html: (tone) => `<section data-s="urgent" class="section tone-${tone}"><div class="wrap"><div class="urgent">${icon('bolt')}<div><h2>Door stuck open or won't close?</h2><p>Keep clear of the door and don't force it. ${b.phone ? 'Call us and describe what you see.' : 'Send us the details and we will get back to you.'}</p></div><div class="btn-row">${callButton(site)}${quoteButton(site, b.phone ? 'btn btn-outline' : 'btn btn-primary')}</div></div></div></section>` };
   // The contact file's own sections as tiles (spec §6.5 row 5: contact text).
   const text = S.infoTiles(site, page.sections, {
     eyebrow: 'Before you call',
@@ -257,7 +266,7 @@ function quote(site, page, ctx) {
   if (site.claims.freeEstimate) points.push('Free estimates');
   const src = `${QUOTE_FORM.url}?domain=${encodeURIComponent(b.domain)}`;
   const formId = QUOTE_FORM.url.split('/').pop();
-  const intro = `<section class="tone-paper quote-top"><div class="wrap">
+  const intro = `<section data-s="quoteTop" class="tone-paper quote-top"><div class="wrap">
   ${S.breadcrumbs(page)}
   <div class="quote-grid">
     <div class="quote-intro">
@@ -330,15 +339,15 @@ function garageDoors(site, page, ctx) {
     const img = styleImg(key);
     return `<article class="style-card" data-style-group="${group}"><div class="style-media">${img ? S.picture(img, { sizes: '(max-width: 860px) 100vw, 33vw' }) : `<div class="door-art">${doorArt(key)}</div>`}</div><div class="style-body"><span class="tag">${e(group)}</span><h3>${e(name)}</h3><p>${e(text)}</p></div></article>`;
   }).join('');
-  const doorStyles = { tone: true, html: (tone) => `<section class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Door styles</p><h2>The door styles we install</h2><p class="lead">Filter by the look you are after.</p></div>
+  const doorStyles = { tone: true, html: (tone) => `<section data-s="doorStyles" class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Door styles</p><h2>The door styles we install</h2><p class="lead">Filter by the look you are after.</p></div>
 <div class="filters" data-filters role="group" aria-label="Filter door styles">${[['all', 'All styles'], ['traditional', 'Traditional'], ['modern', 'Modern'], ['commercial', 'Commercial']].map(([v, l], i) => `<button type="button" data-filter="${v}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>
 <div class="grid">${cards}</div></div></section>` };
-  const compare = { tone: true, html: (tone) => `<section class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Style comparison</p><h2>How the styles compare</h2></div>
+  const compare = { tone: true, html: (tone) => `<section data-s="compare" class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Style comparison</p><h2>How the styles compare</h2></div>
 <div class="table-scroll"><table class="compare"><thead><tr><th scope="col">Style</th><th scope="col">Look</th><th scope="col">Common materials</th><th scope="col">Upkeep</th><th scope="col">Suits</th></tr></thead><tbody>${COMPARE.map((r) => `<tr><th scope="row">${e(r[0])}</th>${r.slice(1).map((c) => `<td>${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>` };
-  const primer = { tone: true, html: (tone) => `<section class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Insulation primer</p><h2>Insulated or not?</h2><p class="lead">What insulation does in a garage door, and when it is worth having.</p></div>
+  const primer = { tone: true, html: (tone) => `<section data-s="primer" class="section tone-${tone}"><div class="wrap"><div class="section-head"><p class="eyebrow">Insulation primer</p><h2>Insulated or not?</h2><p class="lead">What insulation does in a garage door, and when it is worth having.</p></div>
 <div class="primer">${PRIMER.map(([i, t, d]) => `<div class="card">${icon(i, 'card-icon')}<h3>${e(t)}</h3><p>${e(d)}</p></div>`).join('')}</div></div></section>` };
   const years = Number(site.claims.warrantyYears);
-  const warranty = years > 0 ? { tone: true, html: (tone) => `<section class="section tone-${tone}"><div class="wrap"><div class="warranty">${icon('check', 'card-icon')}<div><h2>${years}-year warranty</h2><p>${e(site.claims.warrantyText || `Covered for ${years} years.`)}</p></div></div></div></section>` } : '';
+  const warranty = years > 0 ? { tone: true, html: (tone) => `<section data-s="warranty" class="section tone-${tone}"><div class="wrap"><div class="warranty">${icon('check', 'card-icon')}<div><h2>${years}-year warranty</h2><p>${e(site.claims.warrantyText || `Covered for ${years} years.`)}</p></div></div></div></section>` } : '';
   return [
     S.pageHero(site, page, ctx, { media: styleImg('sectional') || styleImg('carriage'), eyebrow: `${b.city}, ${b.state}`, sub: `Sectional, carriage-style, modern, full-view, raised-panel and commercial doors: what each looks like, how they compare, and what insulation adds.` }),
     S.compose([doorStyles, compare, primer, S.brandsBar(site), S.howItWorks(), warranty, S.gallery(site, ctx), S.reviews(site), wrapC(S.faq(site.homeFaq))]),
@@ -362,7 +371,7 @@ function blog(site, page, ctx) {
     { value: `${avg} min`, label: 'average read' },
     { value: 'Local', label: `written for ${b.city}, ${b.state} homes` },
   ];
-  const posts = { tone: true, html: (tone) => `<section class="section tone-${tone} blog-list"><div class="wrap">
+  const posts = { tone: true, html: (tone) => `<section data-s="blogList" class="section tone-${tone} blog-list"><div class="wrap">
   <h2 class="sr-only">Featured guide</h2>
   ${S.featuredPost(first, ctx)}
   ${rest.length ? `<div class="section-head blog-more"><p class="eyebrow">All guides</p><h2>More guides for ${e(b.city)} homes</h2></div>
@@ -433,7 +442,7 @@ export function notFound(site) {
     { name: 'Contact', url: site.urls.contact },
     { name: 'Request a quote', url: site.urls.quote },
   ].filter(Boolean);
-  return `<section class="not-found"><div class="wrap">
+  return `<section data-s="notFound" class="not-found"><div class="wrap">
   <div class="nf-top">
     <div class="nf-text">
       <p class="eyebrow">Error 404</p>

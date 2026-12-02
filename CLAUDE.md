@@ -21,6 +21,9 @@ node src/cli.js batch a.com b.com c.com                      # several sites, 4 
 node src/cli.js batch todays-sites.txt                       # one domain or folder path per line, # comments ok
 node src/cli.js batch /path/to/folder-of-content-folders     # every content folder inside
 node src/cli.js batch <…> --dry-run                          # list what would be built, build nothing
+node src/cli.js update <domain> --section faq [--page /faq/] [--dry-run]   # change ONE section of a locked site
+node src/cli.js lock <domain> [--out dir]                    # lock a site that is already built (no rebuild)
+node src/cli.js build <domain> --rebuild                     # full rebuild of a locked site — ONLY when the user asks
 npm test                                                     # unit + golden (Acworth = 98 pages)
 node scripts/check-all.mjs                                   # every content folder — ONLY with the user's permission
 ```
@@ -59,6 +62,23 @@ gives a real one.
 
 ## Rules that must not be broken
 
+- **Built sites are locked** (user decision 2026-12-02). A clean build writes
+  `<out>/_locks/<domain>.json` (theme + a hash of every file); `build` then
+  refuses that site and `batch` skips it (LOCKED, not a failure). Never
+  rebuild a built site fully to show it again — just restart the servers.
+  A change the user asks for reaches a built site only through
+  `update <domain> --section <name>[,…] [--page /url/,…] [--out dir]`
+  (`src/update.js`): the site is built afresh in a temp folder, then only
+  the named sections are swapped in (blocks found by `data-s="<section
+  function>"`, or by position for sites built before the names existed;
+  aliases like hero, faq, svc, steps, expect, closing, header, footer). CSS
+  rules are applied only when every selector has a class/id that appears
+  nowhere but in those sections; any other engine change (global CSS,
+  site.js, head, other sections) is listed as "not applied". The stylesheet
+  gets a new hashed name, so each page's `<link>` line changes; nothing else
+  does. Always `--dry-run` first and report what it lists. `--rebuild` only
+  on the user's explicit request. Locked now: Acworth in `dist/` and the 10
+  variant previews in `.cache/previews/variant-N`.
 - **No fabrication.** Phone, email, address, hours, reviews, ratings, years,
   licenses, certifications, warranties, prices, 24/7, same-day, financing,
   brands, awards: only from `site-settings.json` / the contact list. Missing
@@ -261,4 +281,5 @@ Preview: `.claude/launch.json` → `acworth-preview` (python static server on 81
 and `variant-previews` (`scripts/serve-variants.mjs`): a list of all 10
 variants on **8140** (links open in a new tab), variant-N on **8140 + N**
 (variant-1 = 8141 … variant-10 = 8150), served from `.cache/previews/variant-N`
-(rebuild with `--theme variant-N --out .cache/previews/variant-N`).
+(locked: if the servers stopped, just start them again; a review fix reaches a
+preview with `update acworthgaragedoorpros.com --section <name> --out .cache/previews/variant-N`).
