@@ -295,6 +295,42 @@ Side panels go on the RIGHT on desktop on every variant (user decision
 / service-areas panel (`story-aside`) and the legal "On this page" list
 (`legal-aside`). Each stays first in the HTML, so on phones it still leads.
 
+Footer (user decision 2026-12-02): a normal footer on every variant — open
+columns, never each column in its own box. Variant-4's boxed `cards` footer is
+replaced by `classic` (headings in the display font with a short brand bar);
+variant-10's compact `minimal` rows by `tinted` (four columns on a brand-tinted
+dark, brand chevrons before links, phone as an outlined pill).
+
+Home hero (user decisions 2026-12-02): the centred `stacked` hero (text above a
+wide photo) and the `panel` hero (text card over a full photo) are not used on
+any site. Variant-5 uses `brand`: a solid brand-colour hero, text on the left,
+the photo on the right with rounded corners and a slanted left edge (on phones
+the photo on top; `src/design/parts/hero.css`).
+
+Gallery (user decision 2026-12-02): the edge-to-edge sideways `scroll` row is
+not used on any site. Variant-5 uses `panels`: the five photos as tall panels
+inside the page width, the first open, the one under the mouse opens instead
+(each numbered); phones get a swipe row inside the page width.
+
+"About our work" (user decision 2026-12-02): no design scrolls sideways.
+Variant-8's `strip` is a grid of picture-on-top cards (5 cards = photo card over
+2 columns + 1, then 3); its colour bands are one height so the numbers line up.
+
+"Who we are" (user feedback 2026-12-02): text never covers the photo, and
+photo and text end together. Variant-9's `overlap` became `beside`: ONE photo
+(4:3, whole) beside the heading, intro and buttons; the points below as two
+white cards across the full width (CSS only: `.who-body` is `display:
+contents`). Phones: photo, text, points stacked; badge in the photo's corner.
+
+Closing CTA (user decision 2026-12-02): variant-10's slim `bar` is replaced by
+`door`: a full-width brand band, centred large heading and buttons, a faint
+garage door (panel grooves) behind it.
+
+FAQ (user decisions 2026-12-02): variant-8's `numbered` is one list (two
+columns left a blank space beside an open answer); variant-10's `boxed` is
+replaced by `qa`: an open Q&A list (brand "Q" badge, outlined "A", the open
+question on a soft tint) beside the heading with a large faint "?". No box.
+
 Header brand (user decision 2026-11-30): logo + business name only (no
 "City, ST" line) on tablet and desktop (≥600px); phones show the logo only.
 

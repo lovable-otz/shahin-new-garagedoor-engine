@@ -42,14 +42,14 @@
 
 /* ---------- home hero ---------- */
 /* Light heroes share these: dark text, dark outline button. */
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero { background: var(--surface); color: var(--ink-2); border-bottom: 1px solid var(--line); }
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero::before { display: none; }
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero::after { background: var(--motif-light); }
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero h1 { color: var(--ink); }
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero-sub { color: var(--muted); }
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero .eyebrow { color: var(--brand-ink); }
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero .btn-light { border-color: var(--ink); color: var(--ink); }
-:is([data-hero="card"], [data-hero="card-left"], [data-hero="stacked"], [data-hero="light"]) .hero .btn-light:hover { background: var(--ink); color: #fff; }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero { background: var(--surface); color: var(--ink-2); border-bottom: 1px solid var(--line); }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero::before { display: none; }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero::after { background: var(--motif-light); }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero h1 { color: var(--ink); }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero-sub { color: var(--muted); }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero .eyebrow { color: var(--brand-ink); }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero .btn-light { border-color: var(--ink); color: var(--ink); }
+:is([data-hero="card"], [data-hero="card-left"], [data-hero="light"]) .hero .btn-light:hover { background: var(--ink); color: #fff; }
 /* card: photo card on the right. */
 [data-hero="card"] .hero::after { mask-image: linear-gradient(90deg, #000 0%, transparent 55%); }
 [data-hero="card"] .hero-media { inset: 44px var(--hero-side) 44px auto; width: min(44%, 540px); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lg); }
@@ -58,12 +58,6 @@
 [data-hero="card-left"] .hero::after { mask-image: linear-gradient(270deg, #000 0%, transparent 55%); }
 [data-hero="card-left"] .hero-media { inset: 44px auto 44px var(--hero-side); width: min(44%, 540px); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow-lg); }
 [data-hero="card-left"] .hero-inner { max-width: 560px; margin-left: auto; }
-/* stacked: centred text, wide photo underneath. */
-[data-hero="stacked"] .hero { display: flex; flex-direction: column-reverse; }
-[data-hero="stacked"] .hero-media { position: relative; inset: auto; height: clamp(240px, 34vw, 460px); margin: 0 var(--hero-side) clamp(32px, 5vw, 56px); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-lg); }
-[data-hero="stacked"] .hero-inner { margin-inline: auto; text-align: center; max-width: 860px; padding-bottom: clamp(28px, 4vw, 44px); }
-[data-hero="stacked"] .hero .eyebrow, [data-hero="stacked"] .hero .btn-row { justify-content: center; }
-[data-hero="stacked"] .hero-sub { margin-inline: auto; }
 /* light: paper hero, photo bleeding off the right edge. */
 [data-hero="light"] .hero { background: var(--paper); }
 [data-hero="light"] .hero::after { mask-image: linear-gradient(90deg, #000 0%, transparent 50%); }
@@ -108,7 +102,6 @@
   [data-hero="left"] .hero::before { background: linear-gradient(180deg, color-mix(in srgb, var(--night) 70%, transparent) 0%, color-mix(in srgb, var(--night) 92%, transparent) 55%, var(--night) 100%); }
   [data-hero="left"] .hero::after { mask-image: none; }
   [data-hero="left"] .hero-inner { margin-left: 0; }
-  [data-hero="stacked"] .hero-media { margin: 0 var(--gutter) 32px; }
   [data-hero="full-left"] .hero-inner { padding-top: 120px; }
 }
 
@@ -391,16 +384,22 @@
 [data-closing="inset"] .closing::before, [data-closing="inset"] .closing::after { display: none; }
 [data-closing="inset"] .closing-inner { position: relative; overflow: hidden; isolation: isolate; width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--wrap) - 2 * var(--gutter)); margin-block: clamp(40px, 6vw, 72px); padding: clamp(32px, 5vw, 56px); border-radius: 28px; background: var(--night); }
 [data-closing="inset"] .closing-inner::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--motif-dark); }
-[data-closing="split"] .closing { background: linear-gradient(90deg, var(--brand) 0 58%, var(--night) 58% 100%); }
-[data-closing="split"] .closing::before { display: none; }
-[data-closing="split"] .closing::after { inset: 0 0 0 58%; }
-[data-closing="split"] .closing-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: calc(2 * var(--gutter)); }
+/* split: the brand panel holds the heading (from the left edge of the screen
+   to the middle of the gap), the buttons sit on a brand-tinted dark. The text
+   column draws the panel itself, so its edge lines up with the columns at
+   every width (fix 2026-12-02: it was cut at 58% of the screen, ran through
+   the Call button on wide screens, and its patterned dark half merged with a
+   dark section above). Phones: the panel behind the text, buttons below. */
+[data-closing="split"] .closing { background: color-mix(in srgb, var(--brand) 16%, var(--night-2)); }
+[data-closing="split"] .closing::before, [data-closing="split"] .closing::after { display: none; }
+[data-closing="split"] .closing-inner { --cta-pad: clamp(56px, 7vw, 92px); grid-template-columns: minmax(0, 1fr) clamp(240px, 26vw, 320px); gap: calc(2 * var(--gutter)); align-items: stretch; padding-block: var(--cta-pad); }
+[data-closing="split"] .closing-inner > div:first-child { position: relative; display: flex; flex-direction: column; justify-content: center; }
+[data-closing="split"] .closing-inner > div:first-child::before { content: ""; position: absolute; z-index: -1; top: calc(-1 * var(--cta-pad)); bottom: calc(-1 * var(--cta-pad)); left: -100vw; right: calc(-1 * var(--gutter)); background: var(--brand); }
 [data-closing="split"] .closing :is(h2, p) { color: var(--on-brand); }
 [data-closing="split"] .closing .btn-row { flex-direction: column; align-items: stretch; justify-content: center; }
 @media (max-width: 860px) {
-  [data-closing="split"] .closing { background: linear-gradient(180deg, var(--brand) 0 62%, var(--night) 62% 100%); }
-  [data-closing="split"] .closing::after { inset: 62% 0 0 0; }
   [data-closing="split"] .closing-inner { grid-template-columns: 1fr; }
+  [data-closing="split"] .closing-inner > div:first-child::before { bottom: calc(-1 * var(--gutter)); right: -100vw; }
 }
 
 /* ---------- footer ---------- */

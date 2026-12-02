@@ -1,4 +1,4 @@
-/* ---------- who: new designs banner (variant-5), center (variant-6), circle (variant-7), brand (variant-8), overlap (variant-9), framed (variant-10) ----------
+/* ---------- who: new designs banner (variant-5), center (variant-6), circle (variant-7), brand (variant-8), beside (variant-9), framed (variant-10) ----------
    Existing designs (left, right, dark, soft) live in site.css (the first) and variants.css.
    Markup: .who-grid > .who-media (.who-photo, .who-inset, .who-badge) + .who-body
    (.eyebrow, h2, .lead, .who-points, .btn-row). */
@@ -113,25 +113,38 @@
   [data-who="brand"] .who-badge { left: 14px; top: 14px; }
 }
 
-/* overlap: a big photo on the left; the text sits on a white card that
-   overlaps the photo's right edge, with a shadow. */
-[data-who="overlap"] .who-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; align-items: start; }
-[data-who="overlap"] .who-media { grid-column: 1 / span 8; grid-row: 1; margin: 0; padding: 0; }
-[data-who="overlap"] .who-photo::before { inset: auto auto -18px -18px; width: 40%; height: 46%; }
-[data-who="overlap"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 4 / 3.5; border-radius: var(--radius); }
-[data-who="overlap"] .who-inset { right: auto; left: 22px; bottom: 22px; width: 32%; }
-[data-who="overlap"] .who-body { grid-column: 7 / -1; grid-row: 1; align-self: end; margin-top: clamp(64px, 9vw, 120px); position: relative; z-index: 1; padding: clamp(30px, 3.5vw, 48px); background: #fff; color: var(--ink-2); border-radius: var(--radius); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 34px 70px -26px rgba(0, 0, 0, 0.38); }
-[data-who="overlap"] .who-body .eyebrow { color: var(--brand-ink); }
-[data-who="overlap"] .who-points { margin: 24px 0 28px; padding-top: 22px; gap: 18px; }
+/* beside: top row = one photo (its own 4:3 shape) beside the heading,
+   intro and buttons, which sit centred against it, so the two sides end
+   together; below, the points side by side as white cards across the full
+   width. The text card's box is dissolved (display: contents) so its parts
+   join the section grid; no markup change. (User feedback 2026-12-02: this
+   was "overlap", where the card covered the photo; a photo beside the whole
+   text card could not match its height without cropping the people out.)
+   The second photo is not shown. Phones: photo, text, buttons, then the
+   points stacked, with the location badge in the photo's bottom corner. */
+[data-who="beside"] .who-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto auto 1fr auto; gap: 0 clamp(32px, 4vw, 56px); align-items: start; }
+[data-who="beside"] .who-media { grid-column: 1; grid-row: 1 / 7; align-self: stretch; margin: 0; padding: 0; display: flex; flex-direction: column; }
+[data-who="beside"] .who-photo { flex: 1 0 auto; aspect-ratio: 4 / 3; }
+[data-who="beside"] .who-photo::before { display: none; }
+[data-who="beside"] :is(.who-photo img, .who-photo .door-art) { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: var(--radius); }
+[data-who="beside"] .who-inset { display: none; }
+[data-who="beside"] .who-body { display: contents; }
+[data-who="beside"] .who-body > .eyebrow { grid-column: 2; grid-row: 2; justify-self: start; }
+[data-who="beside"] .who-body > h2 { grid-column: 2; grid-row: 3; }
+[data-who="beside"] .who-body > .lead { grid-column: 2; grid-row: 4; }
+[data-who="beside"] .who-body > .btn-row { grid-column: 2; grid-row: 5; margin-top: 28px; }
+[data-who="beside"] .who-points { grid-column: 1 / -1; grid-row: 7; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; border-top: 0; }
+[data-who="beside"] .who-points li { padding: clamp(22px, 2.6vw, 32px); background: #fff; border-radius: var(--radius); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 24px 50px -28px rgba(0, 0, 0, 0.35); }
 @media (max-width: 900px) {
-  [data-who="overlap"] .who-grid { grid-template-columns: minmax(0, 1fr); }
-  [data-who="overlap"] .who-media { grid-column: 1; padding-bottom: 0; }
-  [data-who="overlap"] :is(.who-photo img, .who-photo .door-art) { aspect-ratio: 16 / 11; }
-  [data-who="overlap"] .who-inset { display: none; }
-  [data-who="overlap"] .who-body { grid-column: 1; grid-row: 2; align-self: auto; margin: -72px 12px 0; }
+  [data-who="beside"] .who-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  [data-who="beside"] .who-media { grid-column: 1; grid-row: auto; margin-bottom: 28px; }
+  [data-who="beside"] .who-body > :is(.eyebrow, h2, .lead, .btn-row, .who-points) { grid-column: 1; grid-row: auto; }
+  [data-who="beside"] .who-points { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
 @media (max-width: 600px) {
-  [data-who="overlap"] .who-body { margin: -48px 6px 0; padding: 24px 20px; }
+  /* the badge moves to the bottom corner and shrinks, off the people's faces */
+  [data-who="beside"] .who-badge { top: auto; bottom: 12px; left: 12px; gap: 10px; padding: 8px 12px 8px 8px; }
+  [data-who="beside"] .who-badge .icon { width: 32px; height: 32px; padding: 7px; }
 }
 
 /* framed: the photo in a thick double frame (brand border + mat, then an

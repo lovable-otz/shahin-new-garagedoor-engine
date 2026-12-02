@@ -1,4 +1,4 @@
-/* ---------- closing: new designs gradient (variant-5), center (variant-7), ticket (variant-8), outline (variant-9), bar (variant-10) ----------
+/* ---------- closing: new designs gradient (variant-5), center (variant-7), ticket (variant-8), outline (variant-9), door (variant-10) ----------
    Existing designs (dark, light, brand, inset, split) live in site.css (the first) and variants.css. */
 
 /* gradient: a brand → deep gradient band with a large ring and a soft glow;
@@ -110,20 +110,26 @@
   [data-closing="outline"] .closing-inner::before { --l: 32px; --t: 5px; inset: -9px; }
 }
 
-/* bar: a compact, slim bar on paper: heading (and its short line) on the
-   left, buttons on the right, a thick brand edge down the left side. */
-[data-closing="bar"] .closing { background: var(--paper); color: var(--ink-2); }
-[data-closing="bar"] .closing::before, [data-closing="bar"] .closing::after { display: none; }
-[data-closing="bar"] .closing-inner {
-  position: relative; overflow: hidden; gap: 14px 32px;
-  width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--wrap) - 2 * var(--gutter)); margin-block: clamp(28px, 4vw, 44px);
-  padding: 20px 24px 20px 34px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow);
+/* door: a full-width brand band, everything centred and large; behind it a
+   faint garage door (panel grooves) rises from the bottom edge and fades out
+   upwards, so no groove runs through the text. The band is
+   the brand colour, lighter than the dark footer below, so they never merge.
+   (User decision 2026-12-02: replaces "bar", the slim bar on paper.) */
+[data-closing="door"] .closing { background: var(--brand); color: var(--on-brand); }
+[data-closing="door"] .closing::before { display: none; }
+[data-closing="door"] .closing::after {
+  inset: auto auto 0 50%; width: min(720px, 86%); height: 74%; transform: translateX(-50%);
+  border: 2px solid color-mix(in srgb, var(--on-brand) 14%, transparent); border-bottom: 0; border-radius: 8px 8px 0 0;
+  background: repeating-linear-gradient(180deg, transparent 0 46px, color-mix(in srgb, var(--on-brand) 9%, transparent) 46px 49px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 55%); mask-image: linear-gradient(to top, #000 0%, transparent 55%);
 }
-[data-closing="bar"] .closing-inner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--brand); }
-[data-closing="bar"] .closing h2 { margin: 0 0 2px; color: var(--ink); font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem); }
-[data-closing="bar"] .closing p { color: var(--muted); font-size: 0.98rem; }
-[data-closing="bar"] .closing .btn { min-height: 44px; padding-block: 0.55em; }
-[data-closing="bar"] .closing .btn-light { border-color: var(--ink); color: var(--ink); }
-[data-closing="bar"] .closing .btn-light:hover { background: var(--ink); color: #fff; }
-@media (min-width: 861px) { [data-closing="bar"] .closing .btn-row { flex-wrap: nowrap; } }
-@media (max-width: 860px) { [data-closing="bar"] .closing-inner { padding: 20px 20px 22px 28px; } }
+[data-closing="door"] .closing-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; text-align: center; padding-block: clamp(72px, 9vw, 120px); }
+[data-closing="door"] .closing h2 { max-width: 22ch; margin: 0 auto 14px; color: var(--on-brand); font-size: clamp(2rem, 1.3rem + 2.6vw, 3.2rem); }
+[data-closing="door"] .closing p { max-width: 46ch; margin-inline: auto; color: var(--on-brand); }
+[data-closing="door"] .closing .btn-row { justify-content: center; margin-top: 30px; }
+[data-closing="door"] .closing .btn { min-height: 54px; padding-inline: 28px; font-size: 1.05rem; }
+[data-closing="door"] .closing .btn-primary { background: var(--on-brand); color: var(--brand-deep); }
+[data-closing="door"] .closing .btn-primary:hover { background: color-mix(in srgb, var(--on-brand) 88%, var(--brand)); }
+[data-closing="door"] .closing .btn-light { border-color: var(--on-brand); color: var(--on-brand); }
+[data-closing="door"] .closing .btn-light:hover { background: var(--on-brand); color: var(--brand-deep); }
+@media (max-width: 560px) { [data-closing="door"] .closing .btn-row { flex-direction: column; align-self: stretch; } }

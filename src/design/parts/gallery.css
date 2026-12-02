@@ -1,29 +1,32 @@
-/* ---------- gallery: new designs scroll (variant-5), arch (variant-7), split (variant-8), masonry (variant-9), film (variant-10) ----------
+/* ---------- gallery: new designs panels (variant-5), arch (variant-7), split (variant-8), masonry (variant-9), film (variant-10) ----------
    Existing designs (feature, even, strip, polaroid, mosaic) live in site.css (the first) and variants.css.
    Markup: .section > .wrap > .section-head + .gallery (5 × figure: img or
    .door-art, optional figcaption) + .section-foot. */
 
-/* scroll: one row of large photo cards that scrolls sideways with snap
-   points; the row runs edge to edge (it starts in line with the heading),
-   the next card peeks in, each card carries its number, thin brand
-   scrollbar. The section clips the bleed so the page never scrolls sideways. */
-[data-gallery="scroll"] .section:has(> .wrap > .gallery) { overflow-x: clip; }
-[data-gallery="scroll"] .gallery {
-  grid-template-columns: none; grid-template-rows: clamp(250px, 30vw, 400px); grid-auto-rows: auto; grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * 18px) / 2.4); gap: 18px;
-  margin-inline: calc(-1 * var(--hero-side)); padding: 0 var(--hero-side) 18px;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--hero-side);
-  scrollbar-width: thin; scrollbar-color: var(--brand) var(--line);
-  counter-reset: gal;
-}
-[data-gallery="scroll"] .gallery figure { grid-column: auto; grid-row: auto; scroll-snap-align: start; border-radius: var(--radius); counter-increment: gal; box-shadow: var(--shadow); }
-[data-gallery="scroll"] .gallery figure::before { content: counter(gal, decimal-leading-zero); position: absolute; z-index: 1; left: 14px; top: 14px; min-width: 40px; padding: 6px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font: 800 0.82rem/1 var(--font); letter-spacing: 0.06em; text-align: center; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35); }
-[data-gallery="scroll"] .gallery figcaption { padding: 34px 18px 16px; font-size: 0.95rem; }
+/* panels: the five photos as tall panels side by side, inside the page width.
+   The first panel is open (wide) and shows its caption; the panel under the
+   mouse opens instead. Each panel carries its number. Phones and tablets: a
+   swipe row inside the page width. (User decision 2026-12-02: replaces the
+   edge-to-edge "scroll" row, which is not used any more.) */
+[data-gallery="panels"] .gallery { display: flex; gap: 12px; height: clamp(300px, 32vw, 440px); counter-reset: gal; }
+[data-gallery="panels"] .gallery figure { flex: 1 1 0; min-width: 0; grid-column: auto; grid-row: auto; border-radius: var(--radius); counter-increment: gal; box-shadow: var(--shadow); transition: flex-grow 0.5s ease; }
+[data-gallery="panels"] .gallery figure:first-child, [data-gallery="panels"] .gallery figure:hover { flex-grow: 4; }
+[data-gallery="panels"] .gallery:has(figure:hover) figure:not(:hover) { flex-grow: 1; }
+[data-gallery="panels"] .gallery figure::before { content: counter(gal, decimal-leading-zero); position: absolute; z-index: 1; left: 14px; top: 14px; min-width: 40px; padding: 6px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font: 800 0.82rem/1 var(--font); letter-spacing: 0.06em; text-align: center; }
+[data-gallery="panels"] .gallery figcaption { padding: 40px 18px 16px; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.3s ease; }
+[data-gallery="panels"] .gallery figure:first-child figcaption, [data-gallery="panels"] .gallery figure:hover figcaption { opacity: 1; }
+[data-gallery="panels"] .gallery:has(figure:hover) figure:not(:hover) figcaption { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { [data-gallery="panels"] .gallery figure { transition: none; } }
 @media (max-width: 860px) {
-  [data-gallery="scroll"] .gallery { grid-template-columns: none; grid-template-rows: 300px; grid-auto-columns: calc((100% - 18px) / 1.4); }
+  [data-gallery="panels"] .gallery {
+    display: grid; height: auto; grid-template-columns: none; grid-template-rows: 300px; grid-auto-rows: auto; grid-auto-flow: column; grid-auto-columns: calc((100% - 12px) / 1.6);
+    padding-bottom: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--brand) var(--line);
+  }
+  [data-gallery="panels"] .gallery figure { scroll-snap-align: start; }
+  [data-gallery="panels"] .gallery figcaption { opacity: 1; white-space: normal; }
 }
 @media (max-width: 560px) {
-  [data-gallery="scroll"] .gallery { grid-template-rows: 260px; grid-auto-columns: 84%; gap: 12px; }
+  [data-gallery="panels"] .gallery { grid-template-rows: 260px; grid-auto-columns: 84%; }
 }
 
 /* arch: five arched (round-topped) photos side by side, rising towards the

@@ -72,25 +72,21 @@
   [data-work="masonry"] .about-work .tile-feature .tile-photo { aspect-ratio: 4 / 3; }
 }
 
-/* ===== strip: one scroll-snap row of cards, the next one peeking ===== */
+/* ===== strip: a row of "picture on top, text below" cards ===== */
 /* Every card is "picture on top, text below": the photo card shows the
-   photo, the others a colour band with the icon and a big number. The
-   picture/band grows, so cards of different text length share one height
-   without empty space. The photo card is wider (its text is the longest);
-   the other cards are all the same width. The row scrolls inside itself,
-   never the page. */
-[data-work="strip"] .about-work .work-grid {
-  --strip-w: calc((100% - 3 * 18px) / 3.9); --strip-lead: 1.6;
-  display: flex; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
-  margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 18px; scroll-padding-inline: var(--gutter);
-  scrollbar-width: thin; scrollbar-color: var(--brand) var(--line);
-}
-[data-work="strip"] .about-work .work-grid .tile { flex: 0 0 var(--strip-w); scroll-snap-align: start; }
-[data-work="strip"] .about-work .work-grid .tile-feature { flex-basis: calc(var(--strip-w) * var(--strip-lead)); }
-[data-work="strip"] .about-work .work-grid.n-4 { --strip-w: calc((100% - 2 * 18px) / 3.6); }
-[data-work="strip"] .about-work .work-grid.n-3 { --strip-w: calc((100% - 2 * 18px) / 3.4); }
-[data-work="strip"] .about-work .work-grid.n-2 { --strip-w: calc((100% - 18px) / 2.4); --strip-lead: 1.4; }
-[data-work="strip"] .about-work .work-grid.n-1 { --strip-w: 100%; --strip-lead: 1; }
+   photo, the others a colour band with the icon and a big number. All bands
+   are the same height, so the numbers line up; the space left in a card is
+   filled with its text (.tile-fill). The photo card is wider. Nothing
+   scrolls (user decision 2026-12-02: the row used to scroll sideways and
+   never showed all 5 cards): 5 cards = photo card (2 columns) + 1, then 3;
+   2–4 cards = one row; tablets 2 columns; phones one card per row. */
+[data-work="strip"] .about-work .work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+[data-work="strip"] .about-work .work-grid .tile { grid-column: auto; grid-row: auto; }
+[data-work="strip"] .about-work .work-grid.n-5 .tile-feature { grid-column: span 2; }
+[data-work="strip"] .about-work .work-grid.n-4 { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); }
+[data-work="strip"] .about-work .work-grid.n-3 { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); }
+[data-work="strip"] .about-work .work-grid.n-2 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+[data-work="strip"] .about-work .work-grid.n-1 { grid-template-columns: minmax(0, 1fr); }
 [data-work="strip"] .about-work .work-grid .tile { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
 [data-work="strip"] .about-work.tone-white .work-grid .tile { background: var(--paper); }
 [data-work="strip"] .about-work .tile-dark::after, [data-work="strip"] .about-work .tile-tint::before { display: none; }
@@ -107,7 +103,7 @@
 [data-work="strip"] .about-work .tile-feature .tile-num { font: 800 0.85rem/1 var(--font-display); color: var(--muted); }
 /* Other cards: .tile-top becomes the colour band. */
 [data-work="strip"] .about-work .tile:not(.tile-feature) .tile-top {
-  flex: 1 1 auto; min-height: 200px; margin: -26px -28px 8px; padding: 24px 28px 22px;
+  flex: none; min-height: 200px; margin: -26px -28px 8px; padding: 24px 28px 22px;
   flex-direction: column; align-items: flex-start; justify-content: space-between;
   background: var(--brand-soft); position: relative; isolation: isolate; overflow: hidden;
 }
@@ -122,12 +118,13 @@
 [data-work="strip"] .about-work .tile-tint:not(.tile-feature) .tile-num { color: var(--on-brand); }
 [data-work="strip"] .about-work .tile-tint:not(.tile-feature) .tile-icon { background: color-mix(in srgb, var(--on-brand) 16%, transparent); color: var(--on-brand); }
 @media (max-width: 980px) {
-  [data-work="strip"] .about-work .work-grid, [data-work="strip"] .about-work .work-grid:is(.n-2, .n-3, .n-4) { --strip-w: calc((100% - 18px) / 1.9); --strip-lead: 1.35; }
+  [data-work="strip"] .about-work .work-grid:is(.n-1, .n-2, .n-3, .n-4, .n-5) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-work="strip"] .about-work .work-grid:is(.n-1, .n-3, .n-4, .n-5) .tile-feature, [data-work="strip"] .about-work .work-grid.n-4 .tile:last-child { grid-column: 1 / -1; }
   [data-work="strip"] .about-work .tile:not(.tile-feature) .tile-top { margin: -22px -20px 8px; padding: 20px 20px 18px; min-height: 170px; }
   [data-work="strip"] .about-work .tile-feature .tile-photo { min-height: 170px; }
 }
 @media (max-width: 600px) {
-  [data-work="strip"] .about-work .work-grid, [data-work="strip"] .about-work .work-grid:is(.n-2, .n-3, .n-4) { --strip-w: 82%; --strip-lead: 1.1; gap: 14px; }
+  [data-work="strip"] .about-work .work-grid:is(.n-1, .n-2, .n-3, .n-4, .n-5) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   [data-work="strip"] .about-work .tile-feature .tile-photo, [data-work="strip"] .about-work .tile:not(.tile-feature) .tile-top { min-height: 150px; }
 }
 

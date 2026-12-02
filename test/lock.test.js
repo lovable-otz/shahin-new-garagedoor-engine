@@ -33,6 +33,14 @@ test('CSS splice: only in-scope rules change, the rest of the file stays byte fo
   assert.ok(r.text.startsWith('/* base */\n.btn { color: red; }\n'));
 });
 
+test('CSS splice: new rules after an @media block keep their order (desktop rule before its phone rule)', () => {
+  const oldCss = '.a { x: 1; }\n@media (max-width: 9px) {\n  .a { x: 2; }\n}\n.z { x: 3; }\n';
+  const newCss = '.a { x: 1; }\n@media (max-width: 9px) {\n  .a { x: 2; }\n}\n.b { y: 1; }\n@media (max-width: 9px) {\n  .b { y: 2; }\n}\n.z { x: 3; }\n';
+  const r = spliceCss(oldCss, newCss, (it) => /\.b/.test(it.prelude));
+  assert.ok(r.ok);
+  assert.match(r.text, /\.b \{ y: 1; \}[\s\S]*@media \(max-width: 9px\) \{\s*\.b \{ y: 2; \}/); // desktop .b first, then its phone rule
+});
+
 test('page blocks are named by section', () => {
   const html = '<!doctype html><html><head><title>x</title></head><body><a class="skip-link" href="#main">Skip</a><header class="site-header"><nav><a href="/">a</a></nav></header><main id="main"><section data-s="homeHero" class="hero"><img src="/a.png" alt=""><svg><path d="M0"/></svg></section><div class="trustbar"><span>x</span></div><section data-s="faq" class="section"><details><summary>q</summary><p>a</p></details></section></main><footer class="site-footer"></footer><script src="/s.js" defer></script></body></html>';
   assert.deepEqual(blocks(html).map((b) => b.name), ['skipLink', 'header', 'homeHero', 'trustBar', 'faq', 'footer', null]);

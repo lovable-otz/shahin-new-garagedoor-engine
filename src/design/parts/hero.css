@@ -1,0 +1,29 @@
+/* ---------- home hero: new design brand (variant-5) ----------
+   Older designs (right = base in site.css; card, full, left, frame, card-left,
+   light, full-left, split) live in variants.css. Not used any more (user
+   decisions 2026-12-02): the centred "stacked" hero (text above a wide photo)
+   and the "panel" hero (text card over a full photo).
+   Markup (homeHero in render/sections.js): section.hero > .hero-media (photo)
+   + .wrap > .hero-inner (eyebrow, h1, .hero-sub, .btn-row). */
+
+/* ---- brand: solid brand-colour hero; text on the left, the photo on the right
+   with rounded corners and a slanted left edge ---- */
+[data-hero="brand"] .hero { background: var(--brand); color: var(--on-brand); }
+[data-hero="brand"] .hero::before { display: none; }
+[data-hero="brand"] .hero::after { background: var(--motif-dark); mask-image: linear-gradient(90deg, #000 0%, transparent 45%); }
+[data-hero="brand"] .hero-media { inset: clamp(32px, 4vw, 48px) var(--hero-side) clamp(32px, 4vw, 48px) auto; width: min(44vw, 560px); border-radius: var(--radius); overflow: hidden; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+[data-hero="brand"] .hero-inner { max-width: min(580px, calc(100% - min(44vw, 560px) - 48px)); }
+[data-hero="brand"] .hero h1 { color: var(--on-brand); font-size: clamp(2.2rem, 1.4rem + 3vw, 3.5rem); }
+[data-hero="brand"] .hero-sub { color: var(--on-brand); }
+[data-hero="brand"] .hero .eyebrow { color: var(--on-brand); border-bottom-color: var(--on-brand); }
+[data-hero="brand"] .hero .eyebrow::before { background: var(--on-brand); box-shadow: none; }
+[data-hero="brand"] .hero .btn-primary { background: var(--on-brand); color: var(--brand-deep); }
+[data-hero="brand"] .hero .btn-primary:hover { background: color-mix(in srgb, var(--on-brand) 88%, var(--brand)); }
+[data-hero="brand"] .hero .btn-light { border-color: var(--on-brand); color: var(--on-brand); }
+[data-hero="brand"] .hero .btn-light:hover { background: var(--on-brand); color: var(--brand-deep); }
+/* Phones and tablets: the photo on top (rounded, no slant), then the text. */
+@media (max-width: 960px) {
+  [data-hero="brand"] .hero-media { position: relative; inset: auto; width: auto; height: clamp(220px, 40vw, 320px); margin: 20px var(--gutter) 0; clip-path: none; }
+  [data-hero="brand"] .hero::after { mask-image: linear-gradient(180deg, transparent 30%, #000 100%); }
+  [data-hero="brand"] .hero-inner { max-width: none; padding-block: 32px 44px; }
+}

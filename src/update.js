@@ -226,6 +226,10 @@ export function spliceCss(oldText, newText, inScope) {
   let seq = 0;
   const note = (list, kind, it) => list.push(`${kind} ${it.ctx.length ? `${it.ctx.join(' ')} → ` : ''}${it.prelude.slice(0, 90)}`);
   let anchor = null;
+  // Anchors that already got an insert AFTER their @media block: later inserts
+  // for the same anchor must follow it there, not go back inside the block
+  // (that would put a phone rule before the desktop rule it overrides).
+  const outside = new Set();
   for (const n of newItems) {
     const o = oldBy.get(n.key);
     if (o) {
@@ -240,8 +244,8 @@ export function spliceCss(oldText, newText, inScope) {
     const sameCtx = a && a.ctx.join('\n') === n.ctx.join('\n');
     const wrapped = n.ctx.reduceRight((acc, p) => `${p} {\n${acc}\n}`, n.text);
     if (!a) edits.push({ at: 0, end: 0, text: `${n.ctx.length ? wrapped : n.text}\n`, seq: seq++ });
-    else if (sameCtx) edits.push({ at: a.end, end: a.end, text: `\n${n.text}`, seq: seq++ });
-    else edits.push({ at: a.topEnd, end: a.topEnd, text: `\n${wrapped}`, seq: seq++ });
+    else if (sameCtx && !outside.has(a.key)) edits.push({ at: a.end, end: a.end, text: `\n${n.text}`, seq: seq++ });
+    else { edits.push({ at: a.topEnd, end: a.topEnd, text: `\n${wrapped}`, seq: seq++ }); outside.add(a.key); }
     note(applied, 'added', n);
   }
   for (const o of oldItems) {
